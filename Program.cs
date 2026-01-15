@@ -40,6 +40,12 @@ using (var scope = app.Services.CreateScope())
     {
         Console.WriteLine("? Database connection failed");
     }
+
+    using (var scopeMigration = app.Services.CreateScope())
+    {
+        var dbMigration = scopeMigration.ServiceProvider.GetRequiredService<AppDbContext>();
+        dbMigration.Database.Migrate();
+    }
 }
 
 

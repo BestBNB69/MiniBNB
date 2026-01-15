@@ -2,7 +2,7 @@
 
 namespace MiniBNB.Dtos
 {
-    public class CreateUserRequest
+    public class RegisterRequest
     {
         public string Name { get; set; } = null!;
         public string EmailAddress { get; set; } = null!;

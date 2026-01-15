@@ -27,14 +27,21 @@ Edit `appsettings.json` and set your connection string:
   }
 }
 
+
+---
+
 ## 2. Install EfCore Tools
 
 dotnet new tool-manifest   # only if .config/tool-manifest.json doesn't exist
 dotnet tool install dotnet-ef --version 8.0.5
+ 
+---
 
 ## 3. Create the database
 
 dotnet tool run dotnet-ef database update
+
+---
 
 ## 4. Run the API
 

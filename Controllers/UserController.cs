@@ -28,7 +28,7 @@ namespace MiniBNB.Controllers
         }
 
         [HttpPost("Create")]
-        public async Task<IActionResult> CreateDatabase(CreateUserRequest request)
+        public async Task<IActionResult> CreateDatabase(RegisterRequest request)
         {
             try
             {
