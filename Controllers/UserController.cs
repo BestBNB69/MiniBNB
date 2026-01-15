@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniBNB.Dtos.Request;
 using Models.AppDbContext;
 using MiniBNB.Service;
+using MiniBNB.Dtos.Response;
 
 namespace MiniBNB.Controllers
 {
@@ -12,11 +13,13 @@ namespace MiniBNB.Controllers
     {
         private readonly RegisterService _registerService;
         private readonly LoginService _loginService;
+        private readonly JwtService _jwtService;
 
-        public UserController(RegisterService registerService, LoginService loginService)
+        public UserController(RegisterService registerService, LoginService loginService, JwtService jwtService)
         {
             _registerService = registerService;
             _loginService = loginService;
+            _jwtService = jwtService;
 
         }
 
@@ -50,9 +53,11 @@ namespace MiniBNB.Controllers
                     EmailAddress = request.EmailAddress,
                     PasswordHash = request.PasswordHash
                 };
-                if (!_loginService.UserExistsWithValidPassword(loginRequest).ValidUser)
+                LoginResponse response = _loginService.UserExistsWithValidPassword(loginRequest);
+                if (!response.ValidUser)
                     return Unauthorized(new { success = false, message = "Invalid email or password." });
                 
+                var token = _jwtService.GenerateToken(response!.user!.Id.ToString(), response.user.EmailAddress);
                 return Ok(new { success = true, message = "User logged successfully." });
             }
             catch (Exception ex)
