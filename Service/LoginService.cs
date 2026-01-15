@@ -27,6 +27,7 @@ public class LoginService
 
         if (user != null)
         {
+            response.user = user; 
             if (VerifyPassword(user, request.PasswordHash)){
                 response.ValidUser = true;
                 return response;

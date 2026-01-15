@@ -1,11 +1,9 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-
-namespace MiniBNB.Dtos.Response
+﻿namespace MiniBNB.Dtos.Response
 {
     public class RegisterResponse
     {
-        public bool Success { get; init; }
-        public string? Error { get; init; }
+        public bool Success { get; set; }
+        public string? token { get; set; }
+        public string Message { get; set; }
     }
-
 }

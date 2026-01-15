@@ -34,8 +34,12 @@ namespace MiniBNB.Controllers
                     EmailAddress = request.EmailAddress,
                     PasswordHash = request.PasswordHash
                 };
-                _registerService.RegisterUser(registerRequest);
-                return Ok(new { success = true, message = "User created successfully." });
+                RegisterResponse response = new RegisterResponse();
+                Users user = _registerService.RegisterUser(registerRequest)!.User;
+
+                var token = _jwtService.GenerateToken(user!.Id.ToString(), user.EmailAddress);
+
+                return Ok(new RegisterResponse{ Success = true, Message = "User created successfully.", token = token });
             }
             catch (Exception ex)
             {
@@ -58,7 +62,7 @@ namespace MiniBNB.Controllers
                     return Unauthorized(new { success = false, message = "Invalid email or password." });
                 
                 var token = _jwtService.GenerateToken(response!.user!.Id.ToString(), response.user.EmailAddress);
-                return Ok(new { success = true, message = "User logged successfully." });
+                return Ok(new { success = true, message = "User logged successfully.", jwt = token });
             }
             catch (Exception ex)
             {

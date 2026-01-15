@@ -15,7 +15,7 @@ namespace MiniBNB.Service
             _passwordHasher = new PasswordHasher<Users>();
             _db = db;
         }
-        public RegisterResponse RegisterUser( Dtos.Request.RegisterRequest request)
+        public RegisterServiceResponse RegisterUser( Dtos.Request.RegisterRequest request)
         {
             try
             {
@@ -28,11 +28,11 @@ namespace MiniBNB.Service
                 _db.Add(newUser);
                 _db.SaveChanges();
 
-                return new RegisterResponse { Success = true, Error = null };
+                return new RegisterServiceResponse { Success = true, Error = null, User = newUser };
             }
             catch (Exception ex)
             {
-                return new RegisterResponse { Success = false, Error = ex.Message };
+                return new RegisterServiceResponse { Success = false, Error = ex.Message };
             }
         }
     }
