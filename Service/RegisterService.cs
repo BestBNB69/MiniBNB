@@ -1,30 +1,42 @@
-﻿using Azure.Core;
-using Microsoft.AspNetCore.Identity.Data;
-using Microsoft.AspNetCore.Mvc;
-using MiniBNB.Dtos;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using MiniBNB.Dtos.Response;
 using Models.AppDbContext;
-using System.Linq;
-using Microsoft.AspNetCore.Http;
 
-public class RegisterService
+
+namespace MiniBNB.Service
 {
-    IActionResult GetUserByEmail(AppDbContext _db, MiniBNB.Dtos.RegisterRequest request){
-        try
+    public class RegisterService
+    {
+        private readonly PasswordHasher<Users> _passwordHasher;
+        private readonly AppDbContext _db;
+        public RegisterService(AppDbContext db)
         {
-            Users newUser = new Users
-            {
-                Name = request.Name,
-                EmailAddress = request.EmailAddress,
-                PasswordHash = request.PasswordHash
-            };
-            _db.Add(newUser);
-            _db.SaveChanges();
-            return Ok(new { success = true, message = "User created successfully." });
+            _passwordHasher = new PasswordHasher<Users>();
+            _db = db;
         }
-        catch (Exception ex)
+        public RegisterResponse RegisterUser( Dtos.Request.RegisterRequest request)
         {
-            return StatusCodes(500, new { success = false, message = "Error creating user.", error = ex.Message });
+            try
+            {
+                var newUser = new Users
+                {
+                    Name = request.Name,
+                    EmailAddress = request.EmailAddress
+                };
+                newUser.PasswordHash = _passwordHasher.HashPassword(newUser, request.PasswordHash);
+                _db.Add(newUser);
+                _db.SaveChanges();
+
+                return new RegisterResponse { Success = true, Error = null };
+            }
+            catch (Exception ex)
+            {
+                return new RegisterResponse { Success = false, Error = ex.Message };
+            }
         }
     }
-}
 
+
+
+}

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace MiniBNB.Dtos
+namespace MiniBNB.Dtos.Request
 {
     public class RegisterRequest
     {

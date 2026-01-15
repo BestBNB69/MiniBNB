@@ -1,50 +1,63 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MiniBNB.Dtos;
+using MiniBNB.Dtos.Request;
 using Models.AppDbContext;
+using MiniBNB.Service;
 
 namespace MiniBNB.Controllers
 {
     [ApiController]
-    [Route("api/test-db")]
-    public class TestDbController : ControllerBase
+    [Route("api/Users")]
+    public class UserController : ControllerBase
     {
-        private readonly AppDbContext _db;
+        private readonly RegisterService _registerService;
+        private readonly LoginService _loginService;
 
-        // DbContext is injected HERE
-        public TestDbController(AppDbContext db)
+        public UserController(RegisterService registerService, LoginService loginService)
         {
-            _db = db;
+            _registerService = registerService;
+            _loginService = loginService;
+
         }
 
-        [HttpGet("can-connect")]
-        public async Task<IActionResult> CanConnect()
-        {
-            bool canConnect = await _db.Database.CanConnectAsync();
-            return Ok(new
-            {
-                success = canConnect
-            });
-        }
-
-        [HttpPost("Create")]
-        public async Task<IActionResult> CreateDatabase(RegisterRequest request)
+        [HttpPost("Register")]
+        public IActionResult RegisterUser(RegisterRequest request)
         {
             try
             {
-                Users newUser = new Users
+                RegisterRequest registerRequest = new RegisterRequest
                 {
                     Name = request.Name,
                     EmailAddress = request.EmailAddress,
                     PasswordHash = request.PasswordHash
                 };
-                _db.Add(newUser);
-                _db.SaveChanges();
+                _registerService.RegisterUser(registerRequest);
                 return Ok(new { success = true, message = "User created successfully." });
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, message = "Error creating user.", error = ex.Message });
+            }
+        }
+
+        [HttpPost("Login")]
+        public IActionResult LoginUser(LoginRequest request)
+        {
+            try
+            {
+                LoginRequest loginRequest = new LoginRequest
+                {
+                    EmailAddress = request.EmailAddress,
+                    PasswordHash = request.PasswordHash
+                };
+                if (!_loginService.UserExistsWithValidPassword(loginRequest).ValidUser)
+                    return Unauthorized(new { success = false, message = "Invalid email or password." });
+                
+                return Ok(new { success = true, message = "User logged successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Error while logging user.", error = ex.Message });
             }
         }
     }
