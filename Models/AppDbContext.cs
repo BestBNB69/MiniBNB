@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-
+using MiniBNB.Models;
 
 namespace Models.AppDbContext{
 

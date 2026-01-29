@@ -2,10 +2,7 @@
 using System;
 using Models.AppDbContext;
 using Microsoft.EntityFrameworkCore;
-using System.Text;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+using Scrutor;
 
 AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
 {
@@ -75,7 +72,14 @@ try
     .WithScopedLifetime()
 );
 
-    var app = builder.Build();
+builder.Services.Scan(scan => scan
+.FromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
+.AddClasses(classes => classes.Where(t => t.Name.EndsWith("Service")))
+.AsSelf()
+.WithScopedLifetime()
+);
+
+var app = builder.Build();
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())

@@ -1,12 +1,14 @@
 using System.Collections.Generic;
-
-public class Conversation
+namespace MiniBNB.Models
 {
-    public int Id { get; set; }
+    public class Conversation
+    {
+        public Guid Id { get; set; }
 
-    public int ListingId { get; set; }
-    public Listings Listing { get; set; } = null!;
+        public Guid ListingId { get; set; }
+        public Listings Listing { get; set; } = null!;
 
-    // Navigation
-    public ICollection<Messages> Messages { get; set; } = new List<Messages>();
+        // Navigation
+        public ICollection<Messages> Messages { get; set; } = new List<Messages>();
+    }
 }
