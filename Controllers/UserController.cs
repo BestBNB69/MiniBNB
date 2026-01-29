@@ -1,50 +1,72 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MiniBNB.Dtos;
+using MiniBNB.Dtos.Request;
 using Models.AppDbContext;
+using MiniBNB.Service;
+using MiniBNB.Dtos.Response;
 
 namespace MiniBNB.Controllers
 {
     [ApiController]
-    [Route("api/test-db")]
-    public class TestDbController : ControllerBase
+    [Route("api/Users")]
+    public class UserController : ControllerBase
     {
-        private readonly AppDbContext _db;
+        private readonly RegisterService _registerService;
+        private readonly LoginService _loginService;
+        private readonly JwtService _jwtService;
 
-        // DbContext is injected HERE
-        public TestDbController(AppDbContext db)
+        public UserController(RegisterService registerService, LoginService loginService, JwtService jwtService)
         {
-            _db = db;
+            _registerService = registerService;
+            _loginService = loginService;
+            _jwtService = jwtService;
+
         }
 
-        [HttpGet("can-connect")]
-        public async Task<IActionResult> CanConnect()
-        {
-            bool canConnect = await _db.Database.CanConnectAsync();
-            return Ok(new
-            {
-                success = canConnect
-            });
-        }
-
-        [HttpPost("Create")]
-        public async Task<IActionResult> CreateDatabase(CreateUserRequest request)
+        [HttpPost("Register")]
+        public IActionResult RegisterUser(RegisterRequest request)
         {
             try
             {
-                Users newUser = new Users
+                RegisterRequest registerRequest = new RegisterRequest
                 {
                     Name = request.Name,
                     EmailAddress = request.EmailAddress,
                     PasswordHash = request.PasswordHash
                 };
-                _db.Add(newUser);
-                _db.SaveChanges();
-                return Ok(new { success = true, message = "User created successfully." });
+                RegisterResponse response = new RegisterResponse();
+                Users user = _registerService.RegisterUser(registerRequest)!.User;
+
+                var token = _jwtService.GenerateToken(user!.Id.ToString(), user.EmailAddress);
+
+                return Ok(new RegisterResponse{ Success = true, Message = "User created successfully.", token = token });
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, message = "Error creating user.", error = ex.Message });
+            }
+        }
+
+        [HttpPost("Login")]
+        public IActionResult LoginUser(LoginRequest request)
+        {
+            try
+            {
+                LoginRequest loginRequest = new LoginRequest
+                {
+                    EmailAddress = request.EmailAddress,
+                    PasswordHash = request.PasswordHash
+                };
+                LoginResponse response = _loginService.UserExistsWithValidPassword(loginRequest);
+                if (!response.ValidUser)
+                    return Unauthorized(new { success = false, message = "Invalid email or password." });
+                
+                var token = _jwtService.GenerateToken(response!.user!.Id.ToString(), response.user.EmailAddress);
+                return Ok(new { success = true, message = "User logged successfully.", jwt = token });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Error while logging user.", error = ex.Message });
             }
         }
     }
