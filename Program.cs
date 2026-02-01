@@ -72,6 +72,10 @@ try
     .WithScopedLifetime()
 );
 
+
+builder.Services.AddHttpContextAccessor();
+
+
 builder.Services.Scan(scan => scan
 .FromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
 .AddClasses(classes => classes.Where(t => t.Name.EndsWith("Service")))
@@ -114,7 +118,9 @@ var app = builder.Build();
     app.UseCors("AllowAngular");
     app.UseHttpsRedirection();
 
-    app.UseAuthorization();
+app.UseAuthentication();
+
+app.UseAuthorization();
 
     app.MapControllers();
 

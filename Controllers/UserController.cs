@@ -12,7 +12,7 @@ using MiniBNB.Dtos.Auth.Request;
 namespace MiniBNB.Controllers
 {
     [ApiController]
-    [Route("api/Users")]
+    [Route("api/users")]
     public class UserController : ControllerBase
     {
         private readonly RegisterService _registerService;
@@ -27,7 +27,7 @@ namespace MiniBNB.Controllers
 
         }
 
-        [HttpPost("Register")]
+        [HttpPost("register")]
         public IActionResult RegisterUser(RegisterRequest request)
         {
             try
@@ -51,7 +51,7 @@ namespace MiniBNB.Controllers
             }
         }
 
-        [HttpPost("Login")]
+        [HttpPost("login")]
         public IActionResult LoginUser(LoginRequest request)
         {
             try

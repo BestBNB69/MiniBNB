@@ -19,6 +19,7 @@ namespace Models.AppDbContext{
         public DbSet<Bookings> Bookings => Set<Bookings>();
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<Messages> Messages => Set<Messages>();
+        public DbSet<ListingImages> ListingImages => Set<ListingImages>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -143,6 +144,11 @@ namespace Models.AppDbContext{
                       .WithMany(u => u.Listings)
                       .HasForeignKey(e => e.Host)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(e => e.Images)
+                      .WithOne(i => i.Listing)
+                      .HasForeignKey(i => i.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             /* =======================
@@ -227,6 +233,24 @@ namespace Models.AppDbContext{
                 entity.HasOne(e => e.User)
                       .WithMany(u => u.Messages)
                       .HasForeignKey(e => e.UserId);
+            });
+            /* =======================
+               LISTING IMAGES
+               =======================
+             
+            */
+
+
+            modelBuilder.Entity<ListingImages>(entity =>
+            {
+                entity.ToTable("ListingImages");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ImageUrl)
+                      .IsRequired();
+                entity.HasOne(e => e.Listing)
+                      .WithMany(l => l.Images)
+                      .HasForeignKey(e => e.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
