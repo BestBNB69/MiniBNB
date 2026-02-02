@@ -1,10 +1,7 @@
-﻿using Azure.Core;
-using Models.AppDbContext;
-using MiniBNB.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
-using System.Linq;
+﻿using Microsoft.AspNetCore.Identity;
 using MiniBNB.Dtos.Auth.Response;
+using MiniBNB.Models;
+using Models.AppDbContext;
 
 
 public class LoginService
@@ -28,8 +25,9 @@ public class LoginService
 
         if (user != null)
         {
-            response.user = user; 
-            if (VerifyPassword(user, request.PasswordHash)){
+            response.user = user;
+            if (VerifyPassword(user, request.PasswordHash))
+            {
                 response.ValidUser = true;
                 return response;
             }

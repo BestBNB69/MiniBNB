@@ -43,7 +43,6 @@ namespace MiniBNB.Services
             };
 
             return new GetListingResponse { 
-                    Address = listings.Location,
                     Title = listings.Title,
                     Description = listings.Description,
                     Size = listings.Size,
@@ -53,20 +52,31 @@ namespace MiniBNB.Services
             };
             
         }
-        public CreateListingRequest CreateListing(CreateListingRequest request)
+        public UpdateAndCreateListingResponse CreateListing(CreateListingRequest request)
         {
-            Listings listings = new Listings
-            {
-                Id = Guid.NewGuid(),
-                Title = request.Title,
-                Description = request.Description,
-                Location = request.Address,
-                Price = request.PricePerNight,
-                Size = request.MaxGuests,
-                Host = Guid.Parse(CurrentUserId!),
-                Available = true,
-                CreatedAt = DateTime.UtcNow
-            };
+            try { 
+                Listings listings = new Listings
+                {
+                    Id = Guid.NewGuid(),
+                    Title = request.Title,
+                    Description = request.Description,
+                    City = request.City,
+                    PostalCode = request?.PostalCode,
+                    Country = request!.Country,
+                    Price = request.PricePerNight,
+                    Size = request.MaxGuests,
+                    Host = Guid.Parse(CurrentUserId!),
+                    Available = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _db.Listings.Add(listings);
+                _db.SaveChanges();
+                return new UpdateAndCreateListingResponse{ ListingId = listings.Id };
+            }
+            catch {
+                throw new Exception("Error creating listing");
+            }
         }
     }
 }

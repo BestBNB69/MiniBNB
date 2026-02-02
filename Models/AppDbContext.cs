@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MiniBNB.Models;
 
+
 namespace Models.AppDbContext{
 
     public class AppDbContext : DbContext
@@ -127,9 +128,19 @@ namespace Models.AppDbContext{
                       .IsRequired()
                       .HasMaxLength(200);
 
-                entity.Property(e => e.Location)
+                entity.Property(e => e.City)
                       .IsRequired()
                       .HasMaxLength(200);
+
+                entity.Property(e => e.LocationTags)
+                      .HasMaxLength(10);
+                
+                entity.Property(e => e.Country)
+                      .IsRequired()
+                      .HasMaxLength(50);
+
+                entity.Property(e => e.PostalCode)
+                      .HasMaxLength(6);
 
                 entity.Property(e => e.Price)
                       .HasColumnType("decimal(10,2)");

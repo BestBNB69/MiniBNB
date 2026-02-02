@@ -7,7 +7,10 @@ namespace MiniBNB.Models
 
         public string Title { get; set; } = null!;
         public string? Description { get; set; }
-        public string Location { get; set; } = null!;
+        public required string City { get; set; }
+        public string? PostalCode { get; set; }
+        public required string Country { get; set; }
+
         public decimal Price { get; set; }
 
         public Guid Host { get; set; }
@@ -15,11 +18,29 @@ namespace MiniBNB.Models
 
         public int Size { get; set; }
         public bool Available { get; set; }
+        public bool Rating { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
 
         // Navigation
         public ICollection<Bookings> Bookings { get; set; } = new List<Bookings>();
         public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
         public ICollection<ListingImages> Images { get; set; } = new List<ListingImages>();
+        public List<Locations> LocationTags { get; set; } = new List<Locations>();
+
+    }
+
+
+    public enum Locations 
+    {
+        Plage,
+        Montagne,
+        Campagne,
+        Ville,
+        Historique,
+        Luxe,
+        Cabane,
+        Piscine,
     }
 }
+

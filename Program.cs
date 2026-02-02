@@ -3,7 +3,9 @@ using System;
 using Models.AppDbContext;
 using Microsoft.EntityFrameworkCore;
 using Scrutor;
-
+using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
 {
 Console.WriteLine("Unhandled exception:");
@@ -22,7 +24,7 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
     var jwtSettings = builder.Configuration.GetSection("Jwt");
-    var key = Encoding.ASCII.GetBytes(jwtSettings["Key"]);
+    var key = System.Text.Encoding.ASCII.GetBytes(jwtSettings["Key"]);
 
     builder.Services.AddCors(options =>
     {
@@ -61,15 +63,9 @@ try
     builder.Services.AddSwaggerGen();
 
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseSqlServer(
-            builder.Configuration.GetConnectionString("DefaultConnection")
-        )
-    );
-    builder.Services.Scan(scan => scan
-    .FromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
-    .AddClasses(classes => classes.Where(t => t.Name.EndsWith("Service")))
-    .AsSelf()
-    .WithScopedLifetime()
+
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+
 );
 
 

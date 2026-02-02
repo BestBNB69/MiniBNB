@@ -8,7 +8,6 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public required HostInfo HostInfo { get; set; }
         public required string Title { get; set; }
         public required string Description { get; set; }
-        public required string Address { get; set; }
         public decimal PricePerNight { get; set; }
         public int Size { get; set; }
         public required List<ListingImages> Photos { get; set; }
