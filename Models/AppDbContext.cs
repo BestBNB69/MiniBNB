@@ -1,9 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MiniBNB.Models;
 
-
-namespace Models.AppDbContext{
-
+namespace Models.AppDbContext
+{
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
@@ -21,6 +20,9 @@ namespace Models.AppDbContext{
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<Messages> Messages => Set<Messages>();
         public DbSet<ListingImages> ListingImages => Set<ListingImages>();
+
+        //  NEW
+        public DbSet<Comments> Comments => Set<Comments>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -50,8 +52,9 @@ namespace Models.AppDbContext{
                       .IsRequired()
                       .HasMaxLength(255);
 
+                //  FIXED
                 entity.Property(e => e.CreatedAt)
-                      .HasDefaultValueSql("SYSUTCDATETIME()");
+                      .HasDefaultValueSql("CURRENT_TIMESTAMP");
             });
 
             /* =======================
@@ -104,8 +107,9 @@ namespace Models.AppDbContext{
                       .IsRequired()
                       .HasMaxLength(255);
 
+                // FIXED
                 entity.Property(e => e.CreatedAt)
-                      .HasDefaultValueSql("SYSUTCDATETIME()");
+                      .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                 entity.HasOne(e => e.User)
                       .WithMany(u => u.RefreshTokens)
@@ -134,7 +138,7 @@ namespace Models.AppDbContext{
 
                 entity.Property(e => e.LocationTags)
                       .HasMaxLength(10);
-                
+
                 entity.Property(e => e.Country)
                       .IsRequired()
                       .HasMaxLength(50);
@@ -148,8 +152,9 @@ namespace Models.AppDbContext{
                 entity.Property(e => e.Available)
                       .HasDefaultValue(true);
 
+                //  FIXED
                 entity.Property(e => e.CreatedAt)
-                      .HasDefaultValueSql("SYSUTCDATETIME()");
+                      .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                 entity.HasOne(e => e.HostUser)
                       .WithMany(u => u.Listings)
@@ -233,8 +238,9 @@ namespace Models.AppDbContext{
                 entity.Property(e => e.Content)
                       .IsRequired();
 
+                //  FIXED
                 entity.Property(e => e.CreatedAt)
-                      .HasDefaultValueSql("SYSUTCDATETIME()");
+                      .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                 entity.HasOne(e => e.Conversation)
                       .WithMany(c => c.Messages)
@@ -245,22 +251,53 @@ namespace Models.AppDbContext{
                       .WithMany(u => u.Messages)
                       .HasForeignKey(e => e.UserId);
             });
+
             /* =======================
                LISTING IMAGES
-               =======================
-             
-            */
-
-
+               ======================= */
             modelBuilder.Entity<ListingImages>(entity =>
             {
                 entity.ToTable("ListingImages");
+
                 entity.HasKey(e => e.Id);
+
                 entity.Property(e => e.ImageUrl)
                       .IsRequired();
+
                 entity.HasOne(e => e.Listing)
                       .WithMany(l => l.Images)
                       .HasForeignKey(e => e.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            /* =======================
+               COMMENTS
+               ======================= */
+            modelBuilder.Entity<Comments>(entity =>
+            {
+                entity.ToTable("Comments");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Content)
+                      .IsRequired();
+
+                entity.Property(e => e.CreatedAt)
+                      .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                entity.HasOne(e => e.User)
+                      .WithMany()
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Listing)
+                      .WithMany()
+                      .HasForeignKey(e => e.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.ParentComment)
+                      .WithMany(c => c.Replies)
+                      .HasForeignKey(e => e.ParentCommentId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
         }

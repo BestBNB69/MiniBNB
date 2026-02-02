@@ -89,7 +89,7 @@ var app = builder.Build();
     }
 
 
-    using (var scope = app.Services.CreateScope())
+  /*  using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
@@ -101,13 +101,13 @@ var app = builder.Build();
         {
             Console.WriteLine("? Database connection failed");
         }
-
+        
         using (var scopeMigration = app.Services.CreateScope())
         {
             var dbMigration = scopeMigration.ServiceProvider.GetRequiredService<AppDbContext>();
             dbMigration.Database.Migrate();
         }
-    }
+    }*/
 
     app.UseAuthentication();
     app.UseAuthorization();

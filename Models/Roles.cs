@@ -6,9 +6,24 @@ namespace MiniBNB.Models
     {
         public Guid Id { get; set; }
 
-        public string Name { get; set; } = null!;
+        public RolesEnum Role { get; set; } = RolesEnum.User;
+        public PermissionEnum? Permission { get; set; } = null;
 
         // Navigation
-        public ICollection<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
+        public ICollection<UserHostRoles> UserRoles { get; set; } = new List<UserHostRoles>();
+    }
+
+    public enum RolesEnum
+    {
+        User,
+        Host,
+        Admin,
+    }
+
+    public enum PermissionEnum
+    {
+        RespondToMessages,
+        AccessMessages,
+        UpdateListings,
     }
 }

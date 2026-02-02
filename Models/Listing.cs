@@ -27,9 +27,8 @@ namespace MiniBNB.Models
         public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
         public ICollection<ListingImages> Images { get; set; } = new List<ListingImages>();
         public List<Locations> LocationTags { get; set; } = new List<Locations>();
-
+        public List<Equipments> EquipmentTags { get; set; } = new List<Equipments>();
     }
-
 
     public enum Locations 
     {
@@ -40,7 +39,33 @@ namespace MiniBNB.Models
         Historique,
         Luxe,
         Cabane,
+    }
+
+    public enum Equipments
+    {
+        TV,
+        Cuisine,
         Piscine,
+        Wifi,
+        Climatisation,
+        Chauffage,
+        Parking,
+        LaveLinge,
+        SecheLinge,
+        Cheminée,
+        Jardin,
+        Balcon,
+        Terrasse,
+        Ascenseur,
+        SalleDeSport,
+        Spa,
+        AnimauxAcceptés,
+        Refrigerateur,
+        Vaisselle,
+        Four,
+        Congelateur,
+        TableEtChaises,
+        Shampooing,
     }
 }
 
