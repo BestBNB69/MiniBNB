@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 
-public class Roles
+namespace MiniBNB.Models
 {
-    public int Id { get; set; }
+    public class Roles
+    {
+        public Guid Id { get; set; }
 
-    public string Name { get; set; } = null!;
+        public string Name { get; set; } = null!;
 
-    // Navigation
-    public ICollection<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
+        // Navigation
+        public ICollection<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
+    }
 }

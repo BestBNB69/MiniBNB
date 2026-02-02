@@ -1,14 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MiniBNB.Dtos.Request;
+using MiniBNB.Dtos;
+using MiniBNB.Dtos.Auth;
 using Models.AppDbContext;
+using MiniBNB.Models;
+using Microsoft.AspNetCore.Authorization;
+using MiniBNB.Dtos.Auth.Response;
 using MiniBNB.Service;
-using MiniBNB.Dtos.Response;
+using MiniBNB.Dtos.Auth.Request;
 
 namespace MiniBNB.Controllers
 {
     [ApiController]
-    [Route("api/Users")]
+    [Route("api/users")]
     public class UserController : ControllerBase
     {
         private readonly RegisterService _registerService;
@@ -23,7 +27,7 @@ namespace MiniBNB.Controllers
 
         }
 
-        [HttpPost("Register")]
+        [HttpPost("register")]
         public IActionResult RegisterUser(RegisterRequest request)
         {
             try
@@ -39,7 +43,7 @@ namespace MiniBNB.Controllers
 
                 var token = _jwtService.GenerateToken(user!.Id.ToString(), user.EmailAddress);
 
-                return Ok(new RegisterResponse{ Success = true, Message = "User created successfully.", token = token });
+                return Ok(new RegisterResponse { Success = true, Message = "User created successfully.", token = token });
             }
             catch (Exception ex)
             {
@@ -47,7 +51,7 @@ namespace MiniBNB.Controllers
             }
         }
 
-        [HttpPost("Login")]
+        [HttpPost("login")]
         public IActionResult LoginUser(LoginRequest request)
         {
             try
@@ -60,13 +64,13 @@ namespace MiniBNB.Controllers
                 LoginResponse response = _loginService.UserExistsWithValidPassword(loginRequest);
                 if (!response.ValidUser)
                     return Unauthorized(new { success = false, message = "Invalid email or password." });
-                
+
                 var token = _jwtService.GenerateToken(response!.user!.Id.ToString(), response.user.EmailAddress);
                 return Ok(new { success = true, message = "User logged successfully.", jwt = token });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = "Error while logging user.", error = ex.Message });
+                return StatusCode(500, new { success = false, message = "Error creating user.", error = ex.Message });
             }
         }
     }

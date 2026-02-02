@@ -2,9 +2,9 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Models.AppDbContext;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -18,34 +18,32 @@ namespace MiniBNB.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "8.0.0")
-                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Bookings", b =>
+            modelBuilder.Entity("MiniBNB.Models.Bookings", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("ListingId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -56,19 +54,17 @@ namespace MiniBNB.Migrations
                     b.ToTable("Bookings", (string)null);
                 });
 
-            modelBuilder.Entity("Cohosts", b =>
+            modelBuilder.Entity("MiniBNB.Models.Cohosts", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uuid");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid");
 
-                    b.Property<int>("HostId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -80,16 +76,14 @@ namespace MiniBNB.Migrations
                     b.ToTable("Cohosts", (string)null);
                 });
 
-            modelBuilder.Entity("Conversation", b =>
+            modelBuilder.Entity("MiniBNB.Models.Conversation", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uuid");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ListingId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -98,45 +92,92 @@ namespace MiniBNB.Migrations
                     b.ToTable("Conversations", (string)null);
                 });
 
-            modelBuilder.Entity("Listings", b =>
+            modelBuilder.Entity("MiniBNB.Models.ListingImages", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uuid");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsCover")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("ListingImages", (string)null);
+                });
+
+            modelBuilder.Entity("MiniBNB.Models.Listings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("Available")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
+                        .HasColumnType("boolean")
                         .HasDefaultValue(true);
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
+                        .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("text");
 
-                    b.Property<int>("Host")
-                        .HasColumnType("int");
+                    b.Property<Guid>("Host")
+                        .HasColumnType("uuid");
 
-                    b.Property<string>("Location")
+                    b.Property<int[]>("LocationTags")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasMaxLength(10)
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<bool>("Rating")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Size")
-                        .HasColumnType("int");
+                        .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -145,28 +186,26 @@ namespace MiniBNB.Migrations
                     b.ToTable("Listings", (string)null);
                 });
 
-            modelBuilder.Entity("Messages", b =>
+            modelBuilder.Entity("MiniBNB.Models.Messages", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("text");
 
-                    b.Property<int>("ConversationId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
+                        .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -177,32 +216,30 @@ namespace MiniBNB.Migrations
                     b.ToTable("Messages", (string)null);
                 });
 
-            modelBuilder.Entity("RefreshJWT", b =>
+            modelBuilder.Entity("MiniBNB.Models.RefreshJWT", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
+                        .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("RevokedAt")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("character varying(255)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -213,18 +250,16 @@ namespace MiniBNB.Migrations
                     b.ToTable("RefreshJWT", (string)null);
                 });
 
-            modelBuilder.Entity("Roles", b =>
+            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
@@ -234,13 +269,13 @@ namespace MiniBNB.Migrations
                     b.ToTable("Roles", (string)null);
                 });
 
-            modelBuilder.Entity("UserRoles", b =>
+            modelBuilder.Entity("MiniBNB.Models.UserRoles", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -249,33 +284,31 @@ namespace MiniBNB.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("Users", b =>
+            modelBuilder.Entity("MiniBNB.Models.Users", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
+                        .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<string>("EmailAddress")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("character varying(255)");
 
                     b.HasKey("Id");
 
@@ -285,15 +318,15 @@ namespace MiniBNB.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Bookings", b =>
+            modelBuilder.Entity("MiniBNB.Models.Bookings", b =>
                 {
-                    b.HasOne("Listings", "Listing")
+                    b.HasOne("MiniBNB.Models.Listings", "Listing")
                         .WithMany("Bookings")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Users", "User")
+                    b.HasOne("MiniBNB.Models.Users", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -304,15 +337,15 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Cohosts", b =>
+            modelBuilder.Entity("MiniBNB.Models.Cohosts", b =>
                 {
-                    b.HasOne("Users", "Host")
+                    b.HasOne("MiniBNB.Models.Users", "Host")
                         .WithMany()
                         .HasForeignKey("HostId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Users", "User")
+                    b.HasOne("MiniBNB.Models.Users", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -323,9 +356,9 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Conversation", b =>
+            modelBuilder.Entity("MiniBNB.Models.Conversation", b =>
                 {
-                    b.HasOne("Listings", "Listing")
+                    b.HasOne("MiniBNB.Models.Listings", "Listing")
                         .WithMany("Conversations")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -334,9 +367,20 @@ namespace MiniBNB.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("Listings", b =>
+            modelBuilder.Entity("MiniBNB.Models.ListingImages", b =>
                 {
-                    b.HasOne("Users", "HostUser")
+                    b.HasOne("MiniBNB.Models.Listings", "Listing")
+                        .WithMany("Images")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+                });
+
+            modelBuilder.Entity("MiniBNB.Models.Listings", b =>
+                {
+                    b.HasOne("MiniBNB.Models.Users", "HostUser")
                         .WithMany("Listings")
                         .HasForeignKey("Host")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -345,15 +389,15 @@ namespace MiniBNB.Migrations
                     b.Navigation("HostUser");
                 });
 
-            modelBuilder.Entity("Messages", b =>
+            modelBuilder.Entity("MiniBNB.Models.Messages", b =>
                 {
-                    b.HasOne("Conversation", "Conversation")
+                    b.HasOne("MiniBNB.Models.Conversation", "Conversation")
                         .WithMany("Messages")
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Users", "User")
+                    b.HasOne("MiniBNB.Models.Users", "User")
                         .WithMany("Messages")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -364,9 +408,9 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("RefreshJWT", b =>
+            modelBuilder.Entity("MiniBNB.Models.RefreshJWT", b =>
                 {
-                    b.HasOne("Users", "User")
+                    b.HasOne("MiniBNB.Models.Users", "User")
                         .WithMany("RefreshTokens")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -375,15 +419,15 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserRoles", b =>
+            modelBuilder.Entity("MiniBNB.Models.UserRoles", b =>
                 {
-                    b.HasOne("Roles", "Role")
+                    b.HasOne("MiniBNB.Models.Roles", "Role")
                         .WithMany("UserRoles")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Users", "User")
+                    b.HasOne("MiniBNB.Models.Users", "User")
                         .WithMany("UserRoles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -394,24 +438,26 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Conversation", b =>
+            modelBuilder.Entity("MiniBNB.Models.Conversation", b =>
                 {
                     b.Navigation("Messages");
                 });
 
-            modelBuilder.Entity("Listings", b =>
+            modelBuilder.Entity("MiniBNB.Models.Listings", b =>
                 {
                     b.Navigation("Bookings");
 
                     b.Navigation("Conversations");
+
+                    b.Navigation("Images");
                 });
 
-            modelBuilder.Entity("Roles", b =>
+            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
                 {
                     b.Navigation("UserRoles");
                 });
 
-            modelBuilder.Entity("Users", b =>
+            modelBuilder.Entity("MiniBNB.Models.Users", b =>
                 {
                     b.Navigation("Bookings");
 

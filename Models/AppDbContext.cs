@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MiniBNB.Models;
 
 
 namespace Models.AppDbContext{
@@ -19,6 +20,7 @@ namespace Models.AppDbContext{
         public DbSet<Bookings> Bookings => Set<Bookings>();
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<Messages> Messages => Set<Messages>();
+        public DbSet<ListingImages> ListingImages => Set<ListingImages>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -126,9 +128,19 @@ namespace Models.AppDbContext{
                       .IsRequired()
                       .HasMaxLength(200);
 
-                entity.Property(e => e.Location)
+                entity.Property(e => e.City)
                       .IsRequired()
                       .HasMaxLength(200);
+
+                entity.Property(e => e.LocationTags)
+                      .HasMaxLength(10);
+                
+                entity.Property(e => e.Country)
+                      .IsRequired()
+                      .HasMaxLength(50);
+
+                entity.Property(e => e.PostalCode)
+                      .HasMaxLength(6);
 
                 entity.Property(e => e.Price)
                       .HasColumnType("decimal(10,2)");
@@ -143,6 +155,11 @@ namespace Models.AppDbContext{
                       .WithMany(u => u.Listings)
                       .HasForeignKey(e => e.Host)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(e => e.Images)
+                      .WithOne(i => i.Listing)
+                      .HasForeignKey(i => i.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             /* =======================
@@ -227,6 +244,24 @@ namespace Models.AppDbContext{
                 entity.HasOne(e => e.User)
                       .WithMany(u => u.Messages)
                       .HasForeignKey(e => e.UserId);
+            });
+            /* =======================
+               LISTING IMAGES
+               =======================
+             
+            */
+
+
+            modelBuilder.Entity<ListingImages>(entity =>
+            {
+                entity.ToTable("ListingImages");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ImageUrl)
+                      .IsRequired();
+                entity.HasOne(e => e.Listing)
+                      .WithMany(l => l.Images)
+                      .HasForeignKey(e => e.ListingId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

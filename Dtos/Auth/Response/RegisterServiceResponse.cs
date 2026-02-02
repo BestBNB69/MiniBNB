@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using MiniBNB.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace MiniBNB.Dtos.Response
+namespace MiniBNB.Dtos.Auth.Response
 {
     public class RegisterServiceResponse
     {

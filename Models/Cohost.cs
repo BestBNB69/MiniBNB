@@ -1,10 +1,13 @@
-public class Cohosts
+namespace MiniBNB.Models
 {
-    public int Id { get; set; }
+    public class Cohosts
+    {
+        public Guid Id { get; set; }
 
-    public int HostId { get; set; }
-    public Users Host { get; set; } = null!;
+        public Guid HostId { get; set; }
+        public Users Host { get; set; } = null!;
 
-    public int UserId { get; set; }
-    public Users User { get; set; } = null!;
+        public Guid UserId { get; set; }
+        public Users User { get; set; } = null!;
+    }
 }

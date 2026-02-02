@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace MiniBNB.Dtos.Request
+namespace MiniBNB.Dtos.Auth.Request
 {
     public class LoginRequest
     {

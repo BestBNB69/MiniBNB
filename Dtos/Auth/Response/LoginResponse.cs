@@ -1,10 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 
-namespace MiniBNB.Dtos.Response
+namespace MiniBNB.Dtos.Auth.Response
 {
     public class LoginResponse
     {
-        public Users? user { get; set; }
+        public Models.Users? user { get; set; }
         public bool ValidUser { get; set; } = false;
     }
 }

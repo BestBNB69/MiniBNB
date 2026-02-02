@@ -1,9 +1,7 @@
-﻿using Azure.Core;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.Data;
-using MiniBNB.Dtos.Response;
+﻿using Microsoft.AspNetCore.Identity;
+using MiniBNB.Dtos.Auth.Response;
+using MiniBNB.Models;
 using Models.AppDbContext;
-using System.Linq;
 
 
 public class LoginService
@@ -20,15 +18,16 @@ public class LoginService
         var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
         return result == PasswordVerificationResult.Success;
     }
-    public LoginResponse UserExistsWithValidPassword(MiniBNB.Dtos.Request.LoginRequest request)
+    public LoginResponse UserExistsWithValidPassword(MiniBNB.Dtos.Auth.Request.LoginRequest request)
     {
         Users user = _db.Users.First(u => u.EmailAddress == request.EmailAddress);
         LoginResponse response = new LoginResponse { };
 
         if (user != null)
         {
-            response.user = user; 
-            if (VerifyPassword(user, request.PasswordHash)){
+            response.user = user;
+            if (VerifyPassword(user, request.PasswordHash))
+            {
                 response.ValidUser = true;
                 return response;
             }
