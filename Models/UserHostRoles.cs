@@ -13,7 +13,8 @@ namespace MiniBNB.Models
         public Guid RoleId { get; set; }
         public Roles Role { get; set; } = null!;
 
-        public Guid? Listing { get; set; } = null;
-        public Listings? Listings { get; set; } = null;
+        public Guid? ListingId { get; set; } = null;
+        public Listings? Listing { get; set; } = null;
+
     }
 }

@@ -12,10 +12,9 @@ namespace Models.AppDbContext
 
         public DbSet<Users> Users => Set<Users>();
         public DbSet<Roles> Roles => Set<Roles>();
-        public DbSet<UserRoles> UserRoles => Set<UserRoles>();
+        public DbSet<UserHostRoles> UserHostRoles => Set<UserHostRoles>();
         public DbSet<RefreshJWT> RefreshJWTs => Set<RefreshJWT>();
         public DbSet<Listings> Listings => Set<Listings>();
-        public DbSet<Cohosts> Cohosts => Set<Cohosts>();
         public DbSet<Bookings> Bookings => Set<Bookings>();
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<Messages> Messages => Set<Messages>();
@@ -66,31 +65,42 @@ namespace Models.AppDbContext
 
                 entity.HasKey(e => e.Id);
 
-                entity.Property(e => e.Name)
+                entity.Property(e => e.Permission)
                       .IsRequired()
                       .HasMaxLength(50);
 
-                entity.HasIndex(e => e.Name)
-                      .IsUnique();
+                entity.Property(e => e.Permission)
+                      .HasMaxLength(50);
             });
 
             /* =======================
-               USER ROLES
+               USER HOST ROLES
                ======================= */
-            modelBuilder.Entity<UserRoles>(entity =>
+            modelBuilder.Entity<UserHostRoles>(entity =>
             {
-                entity.ToTable("UserRoles");
+                entity.ToTable("UserHostRoles");
 
-                entity.HasKey(e => new { e.UserId, e.RoleId });
+                entity.HasKey(e => new { e.HostId, e.RoleId, e.CoHostId, e.ListingId });
 
-                entity.HasOne(e => e.User)
-                      .WithMany(u => u.UserRoles)
-                      .HasForeignKey(e => e.UserId)
+                entity.HasOne(e => e.Host)
+                      .WithMany(u => u.HostRoles)  
+                      .HasForeignKey(e => e.HostId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+
+                entity.HasOne(e => e.CoHost)
+                      .WithMany(u => u.CoHostRoles)  
+                      .HasForeignKey(e => e.CoHostId)
+                      .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Role)
                       .WithMany(r => r.UserRoles)
                       .HasForeignKey(e => e.RoleId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Listing)
+                      .WithMany()  
+                      .HasForeignKey(e => e.ListingId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
 
@@ -164,29 +174,6 @@ namespace Models.AppDbContext
                 entity.HasMany(e => e.Images)
                       .WithOne(i => i.Listing)
                       .HasForeignKey(i => i.ListingId)
-                      .OnDelete(DeleteBehavior.Cascade);
-            });
-
-            /* =======================
-               COHOSTS
-               ======================= */
-            modelBuilder.Entity<Cohosts>(entity =>
-            {
-                entity.ToTable("Cohosts");
-
-                entity.HasKey(e => e.Id);
-
-                entity.HasIndex(e => new { e.HostId, e.UserId })
-                      .IsUnique();
-
-                entity.HasOne(e => e.Host)
-                      .WithMany()
-                      .HasForeignKey(e => e.HostId)
-                      .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.User)
-                      .WithMany()
-                      .HasForeignKey(e => e.UserId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
 
