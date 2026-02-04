@@ -11,7 +11,6 @@ namespace Models.AppDbContext
         }
 
         public DbSet<Users> Users => Set<Users>();
-        public DbSet<Roles> Roles => Set<Roles>();
         public DbSet<UserHostRoles> UserHostRoles => Set<UserHostRoles>();
         public DbSet<RefreshJWT> RefreshJWTs => Set<RefreshJWT>();
         public DbSet<Listings> Listings => Set<Listings>();
@@ -56,23 +55,7 @@ namespace Models.AppDbContext
                       .HasDefaultValueSql("CURRENT_TIMESTAMP");
             });
 
-            /* =======================
-               ROLES
-               ======================= */
-            modelBuilder.Entity<Roles>(entity =>
-            {
-                entity.ToTable("Roles");
-
-                entity.HasKey(e => e.Id);
-
-                entity.Property(e => e.Permission)
-                      .IsRequired()
-                      .HasMaxLength(50);
-
-                entity.Property(e => e.Permission)
-                      .HasMaxLength(50);
-            });
-
+          
             /* =======================
                USER HOST ROLES
                ======================= */
@@ -80,7 +63,7 @@ namespace Models.AppDbContext
             {
                 entity.ToTable("UserHostRoles");
 
-                entity.HasKey(e => new { e.HostId, e.RoleId, e.CoHostId, e.ListingId });
+                entity.HasKey(e => new { e.HostId, e.CoHostId, e.ListingId });
 
                 entity.HasOne(e => e.Host)
                       .WithMany(u => u.HostRoles)  
@@ -93,10 +76,6 @@ namespace Models.AppDbContext
                       .HasForeignKey(e => e.CoHostId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(e => e.Role)
-                      .WithMany(r => r.UserRoles)
-                      .HasForeignKey(e => e.RoleId)
-                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(e => e.Listing)
                       .WithMany()  
@@ -162,14 +141,8 @@ namespace Models.AppDbContext
                 entity.Property(e => e.Available)
                       .HasDefaultValue(true);
 
-                //  FIXED
                 entity.Property(e => e.CreatedAt)
                       .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                entity.HasOne(e => e.HostUser)
-                      .WithMany(u => u.Listings)
-                      .HasForeignKey(e => e.Host)
-                      .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasMany(e => e.Images)
                       .WithOne(i => i.Listing)

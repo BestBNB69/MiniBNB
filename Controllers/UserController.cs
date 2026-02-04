@@ -32,14 +32,7 @@ namespace MiniBNB.Controllers
         {
             try
             {
-                RegisterRequest registerRequest = new RegisterRequest
-                {
-                    Name = request.Name,
-                    EmailAddress = request.EmailAddress,
-                    PasswordHash = request.PasswordHash
-                };
-                RegisterResponse response = new RegisterResponse();
-                Users user = _registerService.RegisterUser(registerRequest)!.User;
+                Users user = _registerService.RegisterUser(request)!.User;
 
                 var token = _jwtService.GenerateToken(user!.Id.ToString(), user.EmailAddress);
 
@@ -56,12 +49,8 @@ namespace MiniBNB.Controllers
         {
             try
             {
-                LoginRequest loginRequest = new LoginRequest
-                {
-                    EmailAddress = request.EmailAddress,
-                    PasswordHash = request.PasswordHash
-                };
-                LoginResponse response = _loginService.UserExistsWithValidPassword(loginRequest);
+
+                LoginResponse response = _loginService.UserExistsWithValidPassword(request);
                 if (!response.ValidUser)
                     return Unauthorized(new { success = false, message = "Invalid email or password." });
 

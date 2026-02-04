@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
+
 namespace MiniBNB.Models
 {
     public class Users
@@ -17,8 +19,8 @@ namespace MiniBNB.Models
         // Navigation
         public ICollection<UserHostRoles> HostRoles { get; set; } = new List<UserHostRoles>();
         public ICollection<UserHostRoles> CoHostRoles { get; set; } = new List<UserHostRoles>(); public ICollection<RefreshJWT> RefreshTokens { get; set; } = new List<RefreshJWT>();
-        public ICollection<Listings> Listings { get; set; } = new List<Listings>();
         public ICollection<Bookings> Bookings { get; set; } = new List<Bookings>();
         public ICollection<Messages> Messages { get; set; } = new List<Messages>();
+    
     }
 }

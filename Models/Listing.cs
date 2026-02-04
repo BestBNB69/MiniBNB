@@ -13,9 +13,6 @@ namespace MiniBNB.Models
         public required string Country { get; set; }
 
         public decimal Price { get; set; }
-
-        public Guid Host { get; set; }
-        public Users HostUser { get; set; } = null!;
         public int? MaxPersons { get; set; } = null;
         public int Size { get; set; }
         public bool Available { get; set; }
@@ -24,9 +21,10 @@ namespace MiniBNB.Models
         public DateTime? UpdatedAt { get; set; }
 
         // Navigation
-        public ICollection<Bookings> Bookings { get; set; } = new List<Bookings>();
-        public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
-        public ICollection<ListingImages> Images { get; set; } = new List<ListingImages>();
+        public ICollection<Bookings>? Bookings { get; set; } = null;
+        public ICollection<Conversation>? Conversations { get; set; } = null;
+        public ICollection<ListingImages>? Images { get; set; } = null;
+        public ICollection<UserHostRoles>? UserHostRoles { get; set; } = new List<UserHostRoles>();
         public List<Locations>? LocationTags { get; set; } = null;
         public List<Equipments>? EquipmentTags { get; set; } = null;
     }

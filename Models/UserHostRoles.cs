@@ -9,12 +9,24 @@ namespace MiniBNB.Models
 
         public Guid? CoHostId { get; set; } = null;
         public Users? CoHost { get; set; } = null;
-
-        public Guid RoleId { get; set; }
-        public Roles Role { get; set; } = null!;
-
         public Guid? ListingId { get; set; } = null;
         public Listings? Listing { get; set; } = null;
 
+        public RolesEnum Role { get; set; } = RolesEnum.User;
+        public PermissionEnum? Permission { get; set; } = null;
+
+    }
+    public enum RolesEnum
+    {
+        User,
+        Host,
+        Admin,
+    }
+
+    public enum PermissionEnum
+    {
+        RespondToMessages,
+        AccessMessages,
+        UpdateListings,
     }
 }

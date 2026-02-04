@@ -3,6 +3,7 @@ using MiniBNB.Service;
 using MiniBNB.Dtos.Listing.ListingRequest;
 using MiniBNB.Dtos.Listing.ListingResponse;
 using MiniBNB.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MiniBNB.Controllers
 {
@@ -28,5 +29,52 @@ namespace MiniBNB.Controllers
             }
             return Ok(new { success = true, listing = response });
         }
+
+        [Authorize]
+        [HttpPost("create")]
+        public IActionResult CreateListing(CreateListingRequest request)
+        {
+            try
+            {
+                UpdateAndCreateListingResponse response = _listingService.CreateListing(request);
+                return Ok(new { success = true, message = "Create listing endpoint." });
+            }
+            catch
+            {
+                return StatusCode(500, new { success = false, message = "Error creating listing." });
+
+            }
+        }
+
+        [Authorize]
+        [HttpPut("update")]
+        public IActionResult UpdateListing(UpdateListingRequest request)
+        {
+            try
+            {
+                UpdateAndCreateListingResponse response = _listingService.UpdateListing(request);
+                return Ok(new { success = true, message = "Update listing endpoint." });
+            }
+            catch
+            {
+                return StatusCode(500, new { success = false, message = "Error updating listing." });
+            }
+        }
+
+        [Authorize]
+        [HttpDelete("delete/{id}")]
+        public IActionResult DeleteListing(DeleteListingRequest request)
+        {
+            try
+            {
+                _listingService.DeleteListing(request);
+                return Ok(new { success = true, message = "Delete listing endpoint." });
+            }
+            catch
+            {
+                return StatusCode(500, new { success = false, message = "Error deleting listing." });
+            }
+        }
     }
-}
+
+    }

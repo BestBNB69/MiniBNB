@@ -28,19 +28,27 @@ namespace MiniBNB.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ListingId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
+                    b.Property<int>("Status")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -168,16 +176,14 @@ namespace MiniBNB.Migrations
                         .HasColumnType("text");
 
                     b.Property<int[]>("EquipmentTags")
-                        .IsRequired()
                         .HasColumnType("integer[]");
-
-                    b.Property<Guid>("Host")
-                        .HasColumnType("uuid");
 
                     b.Property<int[]>("LocationTags")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("integer[]");
+
+                    b.Property<int?>("MaxPersons")
+                        .HasColumnType("integer");
 
                     b.Property<string>("PostalCode")
                         .HasMaxLength(6)
@@ -186,8 +192,8 @@ namespace MiniBNB.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(10,2)");
 
-                    b.Property<bool>("Rating")
-                        .HasColumnType("boolean");
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Size")
                         .HasColumnType("integer");
@@ -197,12 +203,10 @@ namespace MiniBNB.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("Host");
 
                     b.ToTable("Listings", (string)null);
                 });
@@ -271,30 +275,9 @@ namespace MiniBNB.Migrations
                     b.ToTable("RefreshJWT", (string)null);
                 });
 
-            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Permission")
-                        .HasMaxLength(50)
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Roles", (string)null);
-                });
-
             modelBuilder.Entity("MiniBNB.Models.UserHostRoles", b =>
                 {
                     b.Property<Guid>("HostId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("CoHostId")
@@ -303,13 +286,22 @@ namespace MiniBNB.Migrations
                     b.Property<Guid?>("ListingId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("HostId", "RoleId", "CoHostId", "ListingId");
+                    b.Property<Guid?>("ListingsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Permission")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.HasKey("HostId", "CoHostId", "ListingId");
 
                     b.HasIndex("CoHostId");
 
                     b.HasIndex("ListingId");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("ListingsId");
 
                     b.ToTable("UserHostRoles", (string)null);
                 });
@@ -415,17 +407,6 @@ namespace MiniBNB.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("MiniBNB.Models.Listings", b =>
-                {
-                    b.HasOne("MiniBNB.Models.Users", "HostUser")
-                        .WithMany("Listings")
-                        .HasForeignKey("Host")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("HostUser");
-                });
-
             modelBuilder.Entity("MiniBNB.Models.Messages", b =>
                 {
                     b.HasOne("MiniBNB.Models.Conversation", "Conversation")
@@ -459,13 +440,13 @@ namespace MiniBNB.Migrations
             modelBuilder.Entity("MiniBNB.Models.UserHostRoles", b =>
                 {
                     b.HasOne("MiniBNB.Models.Users", "CoHost")
-                        .WithMany()
+                        .WithMany("CoHostRoles")
                         .HasForeignKey("CoHostId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("MiniBNB.Models.Users", "Host")
-                        .WithMany("UserHostRoles")
+                        .WithMany("HostRoles")
                         .HasForeignKey("HostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -476,19 +457,15 @@ namespace MiniBNB.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MiniBNB.Models.Roles", "Role")
-                        .WithMany("UserRoles")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("MiniBNB.Models.Listings", null)
+                        .WithMany("UserHostRoles")
+                        .HasForeignKey("ListingsId");
 
                     b.Navigation("CoHost");
 
                     b.Navigation("Host");
 
                     b.Navigation("Listing");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("MiniBNB.Models.Comments", b =>
@@ -508,24 +485,21 @@ namespace MiniBNB.Migrations
                     b.Navigation("Conversations");
 
                     b.Navigation("Images");
-                });
 
-            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
-                {
-                    b.Navigation("UserRoles");
+                    b.Navigation("UserHostRoles");
                 });
 
             modelBuilder.Entity("MiniBNB.Models.Users", b =>
                 {
                     b.Navigation("Bookings");
 
-                    b.Navigation("Listings");
+                    b.Navigation("CoHostRoles");
+
+                    b.Navigation("HostRoles");
 
                     b.Navigation("Messages");
 
                     b.Navigation("RefreshTokens");
-
-                    b.Navigation("UserHostRoles");
                 });
 #pragma warning restore 612, 618
         }
