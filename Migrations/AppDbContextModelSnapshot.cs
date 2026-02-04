@@ -290,9 +290,6 @@ namespace MiniBNB.Migrations
                     b.Property<Guid?>("ListingId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("ListingsId")
-                        .HasColumnType("uuid");
-
                     b.Property<int?>("Permission")
                         .HasColumnType("integer");
 
@@ -306,8 +303,6 @@ namespace MiniBNB.Migrations
                     b.HasIndex("HostId");
 
                     b.HasIndex("ListingId");
-
-                    b.HasIndex("ListingsId");
 
                     b.ToTable("UserHostRoles", (string)null);
                 });
@@ -457,13 +452,9 @@ namespace MiniBNB.Migrations
                         .IsRequired();
 
                     b.HasOne("MiniBNB.Models.Listings", "Listing")
-                        .WithMany()
+                        .WithMany("UserHostRoles")
                         .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("MiniBNB.Models.Listings", null)
-                        .WithMany("UserHostRoles")
-                        .HasForeignKey("ListingsId");
 
                     b.Navigation("CoHost");
 

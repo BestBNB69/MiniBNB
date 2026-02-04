@@ -54,7 +54,7 @@ namespace MiniBNB.Services
             Listings? listings = _db.Listings
                 .Include(l => l.Images)
                 .Include(l => l.UserHostRoles)
-                .ThenInclude(uhr => uhr.HostId)
+                .ThenInclude(uhr => uhr.Host)
                 .FirstOrDefault(l => l.Id == request.ListingId);
             
             if (listings == null)
@@ -122,9 +122,7 @@ namespace MiniBNB.Services
                 UserHostRoles hostRoles = new UserHostRoles
                 {
                     HostId = Guid.Parse(GetUserIdFromToken()),
-                    Host = host,
                     Role = RolesEnum.Host,
-                    Listing = listings,
                     ListingId = listings.Id
                 };
 
@@ -144,19 +142,21 @@ namespace MiniBNB.Services
             try
             {
                 string CurrentUserId = GetUserIdFromToken();
-                Listings? listings = _db.Listings
-                .Include(l => l.Images)
-                .Include(l => l.UserHostRoles)
-                .ThenInclude(uhr => uhr.HostId)
-                .FirstOrDefault(l => l.Id == request.ListingId);
+                
 
-                if (listings == null)
+                UserHostRoles? hostUser = _db.UserHostRoles
+                                            .Include(uhr => uhr.Listing)
+                                            .FirstOrDefault(uhr => uhr.HostId.ToString() == CurrentUserId && uhr.ListingId == request.ListingId 
+                                            || uhr.CoHostId.ToString() == CurrentUserId && uhr.ListingId == request.ListingId);
+
+
+                if (hostUser == null)
                     throw new Exception("Listing not found");
 
-                Guid userHostId = listings!.UserHostRoles.First().HostId;
+                Guid userHostId = hostUser.HostId;
 
-                Users Host = _db.Users
-                                .FirstOrDefault(u => u.Id == userHostId)!;
+                
+
 
                 //Reomoved for now until roles are implemented
 
@@ -184,7 +184,7 @@ namespace MiniBNB.Services
                 if (userHostId != Guid.Parse(CurrentUserId!))
                     throw new Exception("You are not the host of this listing");
 
-
+                Listings listings = hostUser.Listing!;
                 _db.Remove(listings);
                 _db.SaveChanges();
             }
@@ -193,25 +193,24 @@ namespace MiniBNB.Services
                 throw new Exception("Error updating listing");
             }
         }
-        public UpdateAndCreateListingResponse UpdateListing(UpdateListingRequest request)
+        public UpdateAndCreateListingResponse UpdateListing(Guid ListingId, UpdateListingRequest request)
         {
             try
             {
                 string CurrentUserId = GetUserIdFromToken();
 
-                Listings? listings = _db.Listings
-                .Include(l => l.Images)
-                .Include(l => l.UserHostRoles)
-                .ThenInclude(uhr => uhr.HostId)
-                .FirstOrDefault(l => l.Id == request.ListingId);
+                UserHostRoles? hostUser = _db.UserHostRoles
+                                            .Include(uhr => uhr.Listing)
+                                            .FirstOrDefault(uhr => uhr.HostId.ToString() == CurrentUserId && uhr.ListingId == ListingId
+                                            || uhr.CoHostId.ToString() == CurrentUserId && uhr.ListingId == ListingId);
 
-                if (listings == null)
+                if (hostUser == null)
                     throw new Exception("Listing not found");
 
-                Guid userHostId = listings!.UserHostRoles.First().HostId;
 
-                Users Host = _db.Users
-                                .FirstOrDefault(u => u.Id == userHostId)!;
+                Guid userHostId = hostUser.HostId;
+
+                Listings listings = hostUser.Listing!;
 
 
                 listings.Title = request.Title;

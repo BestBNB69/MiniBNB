@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MiniBNB.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260203102607_CleansLinksBetweenEntities")]
-    partial class CleansLinksBetweenEntities
+    [Migration("20260204135603_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -181,9 +181,6 @@ namespace MiniBNB.Migrations
                     b.Property<int[]>("EquipmentTags")
                         .HasColumnType("integer[]");
 
-                    b.Property<Guid>("Host")
-                        .HasColumnType("uuid");
-
                     b.Property<int[]>("LocationTags")
                         .HasMaxLength(10)
                         .HasColumnType("integer[]");
@@ -213,8 +210,6 @@ namespace MiniBNB.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("Host");
 
                     b.ToTable("Listings", (string)null);
                 });
@@ -283,14 +278,22 @@ namespace MiniBNB.Migrations
                     b.ToTable("RefreshJWT", (string)null);
                 });
 
-            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
+            modelBuilder.Entity("MiniBNB.Models.UserHostRoles", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Permission")
-                        .HasMaxLength(50)
+                    b.Property<Guid?>("CoHostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Permission")
                         .HasColumnType("integer");
 
                     b.Property<int>("Role")
@@ -298,30 +301,11 @@ namespace MiniBNB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Roles", (string)null);
-                });
-
-            modelBuilder.Entity("MiniBNB.Models.UserHostRoles", b =>
-                {
-                    b.Property<Guid>("HostId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("CoHostId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("ListingId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("HostId", "RoleId", "CoHostId", "ListingId");
-
                     b.HasIndex("CoHostId");
 
-                    b.HasIndex("ListingId");
+                    b.HasIndex("HostId");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("ListingId");
 
                     b.ToTable("UserHostRoles", (string)null);
                 });
@@ -427,17 +411,6 @@ namespace MiniBNB.Migrations
                     b.Navigation("Listing");
                 });
 
-            modelBuilder.Entity("MiniBNB.Models.Listings", b =>
-                {
-                    b.HasOne("MiniBNB.Models.Users", "HostUser")
-                        .WithMany("Listings")
-                        .HasForeignKey("Host")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("HostUser");
-                });
-
             modelBuilder.Entity("MiniBNB.Models.Messages", b =>
                 {
                     b.HasOne("MiniBNB.Models.Conversation", "Conversation")
@@ -473,8 +446,7 @@ namespace MiniBNB.Migrations
                     b.HasOne("MiniBNB.Models.Users", "CoHost")
                         .WithMany("CoHostRoles")
                         .HasForeignKey("CoHostId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("MiniBNB.Models.Users", "Host")
                         .WithMany("HostRoles")
@@ -483,24 +455,15 @@ namespace MiniBNB.Migrations
                         .IsRequired();
 
                     b.HasOne("MiniBNB.Models.Listings", "Listing")
-                        .WithMany()
+                        .WithMany("UserHostRoles")
                         .HasForeignKey("ListingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MiniBNB.Models.Roles", "Role")
-                        .WithMany("UserRoles")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("CoHost");
 
                     b.Navigation("Host");
 
                     b.Navigation("Listing");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("MiniBNB.Models.Comments", b =>
@@ -520,11 +483,8 @@ namespace MiniBNB.Migrations
                     b.Navigation("Conversations");
 
                     b.Navigation("Images");
-                });
 
-            modelBuilder.Entity("MiniBNB.Models.Roles", b =>
-                {
-                    b.Navigation("UserRoles");
+                    b.Navigation("UserHostRoles");
                 });
 
             modelBuilder.Entity("MiniBNB.Models.Users", b =>
@@ -534,8 +494,6 @@ namespace MiniBNB.Migrations
                     b.Navigation("CoHostRoles");
 
                     b.Navigation("HostRoles");
-
-                    b.Navigation("Listings");
 
                     b.Navigation("Messages");
 

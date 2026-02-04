@@ -78,10 +78,7 @@ namespace Models.AppDbContext
                       .OnDelete(DeleteBehavior.Cascade);
 
 
-                entity.HasOne(e => e.Listing)
-                      .WithMany()  
-                      .HasForeignKey(e => e.ListingId)
-                      .OnDelete(DeleteBehavior.Cascade);
+               
             });
 
             /* =======================
@@ -149,6 +146,10 @@ namespace Models.AppDbContext
                       .WithOne(i => i.Listing)
                       .HasForeignKey(i => i.ListingId)
                       .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany(l => l.UserHostRoles)
+          .WithOne(uhr => uhr.Listing)
+          .HasForeignKey(uhr => uhr.ListingId)             .OnDelete(DeleteBehavior.Cascade);
             });
 
             /* =======================
@@ -171,6 +172,8 @@ namespace Models.AppDbContext
                 entity.HasOne(e => e.User)
                       .WithMany(u => u.Bookings)
                       .HasForeignKey(e => e.UserId);
+
+               
             });
 
             /* =======================

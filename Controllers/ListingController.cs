@@ -20,8 +20,9 @@ namespace MiniBNB.Controllers
             _listingService = listingService;
         }
         [HttpGet("{id}")]
-        public IActionResult GetListing(GetListingRequest request)
+        public IActionResult GetListing(Guid id)
         {
+            GetListingRequest request = new GetListingRequest { ListingId = id };
             GetListingResponse response = _listingService.GetListing(request);
             if (response == null)
             {
@@ -47,12 +48,12 @@ namespace MiniBNB.Controllers
         }
 
         [Authorize]
-        [HttpPut("update")]
-        public IActionResult UpdateListing(UpdateListingRequest request)
+        [HttpPut("{id}")]
+        public IActionResult UpdateListing(Guid id, UpdateListingRequest request)
         {
             try
             {
-                UpdateAndCreateListingResponse response = _listingService.UpdateListing(request);
+                UpdateAndCreateListingResponse response = _listingService.UpdateListing(id, request);
                 return Ok(new { success = true, message = "Update listing endpoint." });
             }
             catch
@@ -62,11 +63,12 @@ namespace MiniBNB.Controllers
         }
 
         [Authorize]
-        [HttpDelete("delete/{id}")]
-        public IActionResult DeleteListing(DeleteListingRequest request)
+        [HttpDelete("{id}")]
+        public IActionResult DeleteListing(Guid id)
         {
             try
             {
+                DeleteListingRequest request = new DeleteListingRequest { ListingId = id };
                 _listingService.DeleteListing(request);
                 return Ok(new { success = true, message = "Delete listing endpoint." });
             }
