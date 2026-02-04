@@ -4,6 +4,7 @@ namespace MiniBNB.Models
 {
     public class UserHostRoles
     {
+        public Guid Id { get; set; }
         public Guid HostId { get; set; }
         public Users Host { get; set; } = null!;
 

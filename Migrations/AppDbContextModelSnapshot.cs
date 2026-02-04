@@ -277,10 +277,14 @@ namespace MiniBNB.Migrations
 
             modelBuilder.Entity("MiniBNB.Models.UserHostRoles", b =>
                 {
-                    b.Property<Guid>("HostId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("CoHostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HostId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("ListingId")
@@ -295,9 +299,11 @@ namespace MiniBNB.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("integer");
 
-                    b.HasKey("HostId", "CoHostId", "ListingId");
+                    b.HasKey("Id");
 
                     b.HasIndex("CoHostId");
+
+                    b.HasIndex("HostId");
 
                     b.HasIndex("ListingId");
 
@@ -442,8 +448,7 @@ namespace MiniBNB.Migrations
                     b.HasOne("MiniBNB.Models.Users", "CoHost")
                         .WithMany("CoHostRoles")
                         .HasForeignKey("CoHostId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("MiniBNB.Models.Users", "Host")
                         .WithMany("HostRoles")
@@ -454,8 +459,7 @@ namespace MiniBNB.Migrations
                     b.HasOne("MiniBNB.Models.Listings", "Listing")
                         .WithMany()
                         .HasForeignKey("ListingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("MiniBNB.Models.Listings", null)
                         .WithMany("UserHostRoles")

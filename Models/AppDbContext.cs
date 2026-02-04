@@ -63,7 +63,7 @@ namespace Models.AppDbContext
             {
                 entity.ToTable("UserHostRoles");
 
-                entity.HasKey(e => new { e.HostId, e.CoHostId, e.ListingId });
+                entity.HasKey(e => new { e.Id });
 
                 entity.HasOne(e => e.Host)
                       .WithMany(u => u.HostRoles)  
@@ -74,7 +74,8 @@ namespace Models.AppDbContext
                 entity.HasOne(e => e.CoHost)
                       .WithMany(u => u.CoHostRoles)  
                       .HasForeignKey(e => e.CoHostId)
-                      .OnDelete(DeleteBehavior.Restrict);
+                      .IsRequired(false)
+                      .OnDelete(DeleteBehavior.Cascade);
 
 
                 entity.HasOne(e => e.Listing)

@@ -17,6 +17,11 @@ namespace MiniBNB.Migrations
             """);
 
             migrationBuilder.Sql("""
+                ALTER TABLE public."UserHostRoles"
+                DROP COLUMN IF EXISTS "RoleId";
+            """);
+
+            migrationBuilder.Sql("""
                 DROP TABLE IF EXISTS "Roles";
             """);
 

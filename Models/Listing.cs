@@ -24,7 +24,7 @@ namespace MiniBNB.Models
         public ICollection<Bookings>? Bookings { get; set; } = null;
         public ICollection<Conversation>? Conversations { get; set; } = null;
         public ICollection<ListingImages>? Images { get; set; } = null;
-        public ICollection<UserHostRoles>? UserHostRoles { get; set; } = new List<UserHostRoles>();
+        public ICollection<UserHostRoles> UserHostRoles { get; set; } = new List<UserHostRoles>();
         public List<Locations>? LocationTags { get; set; } = null;
         public List<Equipments>? EquipmentTags { get; set; } = null;
     }
