@@ -126,6 +126,19 @@ namespace MiniBNB.Services
                     ListingId = listings.Id
                 };
 
+                foreach (CreateImageRequest image in request!.createImages)
+                {
+
+                    ListingImages listingImage = new ListingImages
+                    {
+                        Id = Guid.NewGuid(),
+                        ImageUrl = image.ImageUrl,
+                        IsCover = image.IsCover,
+                        Order = image.Order,
+                        ListingId = listings.Id
+                    };
+                }
+
                 listings.UserHostRoles.Add(hostRoles);
                 _db.UserHostRoles.Add(hostRoles);
                 _db.Listings.Add(listings);

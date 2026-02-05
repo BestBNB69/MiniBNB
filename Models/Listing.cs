@@ -16,7 +16,6 @@ namespace MiniBNB.Models
         public int? MaxPersons { get; set; } = null;
         public int Size { get; set; }
         public bool Available { get; set; }
-        public int Rating { get; set; } 
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
@@ -27,6 +26,7 @@ namespace MiniBNB.Models
         public ICollection<UserHostRoles> UserHostRoles { get; set; } = new List<UserHostRoles>();
         public List<Locations>? LocationTags { get; set; } = null;
         public List<Equipments>? EquipmentTags { get; set; } = null;
+        public List<Ratings>? Rating { get; set; } = null;
     }
 
     public enum Locations 

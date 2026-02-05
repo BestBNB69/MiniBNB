@@ -21,6 +21,7 @@ namespace MiniBNB.Models
         public ICollection<UserHostRoles> CoHostRoles { get; set; } = new List<UserHostRoles>(); public ICollection<RefreshJWT> RefreshTokens { get; set; } = new List<RefreshJWT>();
         public ICollection<Bookings> Bookings { get; set; } = new List<Bookings>();
         public ICollection<Messages> Messages { get; set; } = new List<Messages>();
-    
+        public ICollection<Ratings> Rating { get; set; } = new List<Ratings>();
+
     }
 }

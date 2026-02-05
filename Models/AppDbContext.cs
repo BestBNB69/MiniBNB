@@ -55,7 +55,7 @@ namespace Models.AppDbContext
                       .HasDefaultValueSql("CURRENT_TIMESTAMP");
             });
 
-          
+
             /* =======================
                USER HOST ROLES
                ======================= */
@@ -66,19 +66,19 @@ namespace Models.AppDbContext
                 entity.HasKey(e => new { e.Id });
 
                 entity.HasOne(e => e.Host)
-                      .WithMany(u => u.HostRoles)  
+                      .WithMany(u => u.HostRoles)
                       .HasForeignKey(e => e.HostId)
                       .OnDelete(DeleteBehavior.Cascade);
 
 
                 entity.HasOne(e => e.CoHost)
-                      .WithMany(u => u.CoHostRoles)  
+                      .WithMany(u => u.CoHostRoles)
                       .HasForeignKey(e => e.CoHostId)
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.Cascade);
 
 
-               
+
             });
 
             /* =======================
@@ -149,7 +149,7 @@ namespace Models.AppDbContext
 
                 entity.HasMany(l => l.UserHostRoles)
           .WithOne(uhr => uhr.Listing)
-          .HasForeignKey(uhr => uhr.ListingId)             .OnDelete(DeleteBehavior.Cascade);
+          .HasForeignKey(uhr => uhr.ListingId).OnDelete(DeleteBehavior.Cascade);
             });
 
             /* =======================
@@ -173,7 +173,7 @@ namespace Models.AppDbContext
                       .WithMany(u => u.Bookings)
                       .HasForeignKey(e => e.UserId);
 
-               
+
             });
 
             /* =======================
@@ -263,6 +263,27 @@ namespace Models.AppDbContext
                       .WithMany(c => c.Replies)
                       .HasForeignKey(e => e.ParentCommentId)
                       .OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<Ratings>(entity =>
+            {
+                entity.ToTable("Ratings");
+
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Score)
+                      .IsRequired();
+
+                modelBuilder.Entity<Ratings>()
+                    .HasOne(r => r.Listing)
+                    .WithMany(u => u.Rating)
+                    .HasForeignKey(r => r.ListingId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                modelBuilder.Entity<Ratings>()
+                    .HasOne(r => r.User)
+                    .WithMany(u => u.Rating)
+                    .HasForeignKey(r => r.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

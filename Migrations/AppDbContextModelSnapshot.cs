@@ -192,9 +192,6 @@ namespace MiniBNB.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(10,2)");
 
-                    b.Property<int>("Rating")
-                        .HasColumnType("integer");
-
                     b.Property<int>("Size")
                         .HasColumnType("integer");
 
@@ -239,6 +236,30 @@ namespace MiniBNB.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Messages", (string)null);
+                });
+
+            modelBuilder.Entity("MiniBNB.Models.Ratings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Ratings", (string)null);
                 });
 
             modelBuilder.Entity("MiniBNB.Models.RefreshJWT", b =>
@@ -427,6 +448,25 @@ namespace MiniBNB.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MiniBNB.Models.Ratings", b =>
+                {
+                    b.HasOne("MiniBNB.Models.Listings", "Listing")
+                        .WithMany("Rating")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MiniBNB.Models.Users", "User")
+                        .WithMany("Rating")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MiniBNB.Models.RefreshJWT", b =>
                 {
                     b.HasOne("MiniBNB.Models.Users", "User")
@@ -481,6 +521,8 @@ namespace MiniBNB.Migrations
 
                     b.Navigation("Images");
 
+                    b.Navigation("Rating");
+
                     b.Navigation("UserHostRoles");
                 });
 
@@ -493,6 +535,8 @@ namespace MiniBNB.Migrations
                     b.Navigation("HostRoles");
 
                     b.Navigation("Messages");
+
+                    b.Navigation("Rating");
 
                     b.Navigation("RefreshTokens");
                 });
