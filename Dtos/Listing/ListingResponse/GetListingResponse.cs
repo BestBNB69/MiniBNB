@@ -4,7 +4,8 @@ using MiniBNB.Models;
 namespace MiniBNB.Dtos.Listing.ListingResponse
 {
     public class GetListingResponse
-    {        
+    {
+        public Guid Id { get; set; }
         public required HostInfo HostInfo { get; set; }
         public required string Title { get; set; }
         public string? Description { get; set; }

@@ -44,13 +44,65 @@ namespace MiniBNB.Services
             
         
         }
+        public List<Listings> GetAllListings()
+        {
+
+            List<Listings> listings = _db.Listings
+                .Include(l => l.Images)
+                //.Include(l => l.UserHostRoles)
+                //.ThenInclude(uhr => uhr.Host)
+                .ToList();
+
+            if (listings == null)
+                throw new Exception("Listing not found");
+
+            return listings;
+
+        }
+
+        public List<GetAListingResponse> GetListingsResponse()
+        {
+
+            List<GetAListingResponse>? listings = _db.Listings
+                .Select(l => new GetAListingResponse
+                {
+                    Id = l.Id,
+                    Title = l.Title,
+                    Description = l.Description,
+                    Surface = l.Size,
+                    PricePerNight = l.Price,
+                    Photos = l.Images.ToList(),
+                    hostnames = l.UserHostRoles
+                        .Where(uhr => uhr.Host != null)
+                        .Select(uhr => uhr.Host.Name)
+                        //.Concat(
+                        //    l.UserHostRoles
+                        //        .Where(uhr => uhr.CoHost != null)
+                        //        .Select(uhr => uhr.CoHost!.Name)
+                        //)
+                        .ToList(),
+                    City = l.City,
+                    Address = l.Address,
+                    PostalCode = l.PostalCode,
+                    Country = l.Country,
+                    MaxGuests = l.MaxPersons ?? 0,
+                    Available = l.Available,
+                    UpdatedAt = l.UpdatedAt,
+                    Location = l.LocationTags ?? null,
+                    Equipment = l.EquipmentTags ?? null
+                })
+                .ToList();
+
+            if (listings == null)
+                throw new Exception("Listing not found");
+
+            return listings;
+
+        }
+
         public GetListingResponse GetListing(GetListingRequest request)
         {
-                   Users currentUser = _db.Users
-                                          .Include(u => u.HostRoles)
-                                          .FirstOrDefault(u => u.Id.ToString() == GetUserIdFromToken())!;
-
-
+                  
             Listings? listings = _db.Listings
                 .Include(l => l.Images)
                 .Include(l => l.UserHostRoles)
@@ -64,9 +116,6 @@ namespace MiniBNB.Services
             
             Users Host = _db.Users
                             .FirstOrDefault(u => u.Id == userHostId)!;
-
-
-
 
             HostInfo hostInfo = new HostInfo
             {

@@ -4,6 +4,7 @@ using MiniBNB.Dtos.Listing.ListingRequest;
 using MiniBNB.Dtos.Listing.ListingResponse;
 using MiniBNB.Services;
 using Microsoft.AspNetCore.Authorization;
+using MiniBNB.Models;
 
 namespace MiniBNB.Controllers
 {
@@ -19,6 +20,28 @@ namespace MiniBNB.Controllers
             _jwtService = jwtService;
             _listingService = listingService;
         }
+        [HttpGet()]
+        public IActionResult GetAllListings()
+        {
+            List<Listings> response = _listingService.GetAllListings();
+            if (response == null)
+            {
+                return NotFound(new { success = false, message = "Listing not found." });
+            }
+            return Ok(response);
+        }
+
+        [HttpGet("dash")]
+        public IActionResult GetDashListings()
+        {
+            List<GetAListingResponse> response = _listingService.GetListingsResponse();
+            if (response == null)
+            {
+                return NotFound(new { success = false, message = "Listing not found." });
+            }
+            return Ok(response);
+        }
+
         [HttpGet("{id}")]
         public IActionResult GetListing(Guid id)
         {
@@ -32,7 +55,7 @@ namespace MiniBNB.Controllers
         }
 
         [Authorize]
-        [HttpPost("create")]
+        [HttpPost()]
         public IActionResult CreateListing(CreateListingRequest request)
         {
             try

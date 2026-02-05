@@ -15,7 +15,7 @@ namespace MiniBNB.Models
         public decimal Price { get; set; }
         public int? MaxPersons { get; set; } = null;
         public int Size { get; set; }
-        public bool Available { get; set; }
+        public bool Available { get; set; } = false;
         public int Rating { get; set; } 
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

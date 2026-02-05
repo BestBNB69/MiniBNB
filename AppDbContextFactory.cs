@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Models.AppDbContext;
 using System.IO;
 
-namespace MiniBNB
+namespace Models.AppDbContext
 {
     public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     {
