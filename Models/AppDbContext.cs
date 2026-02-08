@@ -77,6 +77,9 @@ namespace Models.AppDbContext
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.Cascade);
 
+                entity.Property(e => e.Permissions)
+                     .HasColumnType("integer[]")
+                     .IsRequired(false);
 
 
             });

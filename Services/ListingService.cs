@@ -517,5 +517,55 @@ namespace MiniBNB.Services
                 Listings = listingResponses
             };
         }
+
+        public AssignCoHostResponse AssignCoHost(AssignCoHostRequest request)
+        {
+            string currentUserId = GetUserIdFromToken();
+            Guid currentUserGuid = Guid.Parse(currentUserId);
+
+            var hostRole = _db.UserHostRoles
+                .FirstOrDefault(uhr =>
+                    uhr.ListingId == request.ListingId &&
+                    uhr.HostId == currentUserGuid &&
+                    uhr.CoHostId == null &&
+                    uhr.Role == RolesEnum.Host
+                );
+
+            if (hostRole == null)
+                throw new Exception("You are not the host of this listing");
+
+            var coHostUser = _db.Users.FirstOrDefault(u => u.Id == request.CoHostUserId);
+            if (coHostUser == null)
+                throw new Exception("User not found");
+
+            bool alreadyAssigned = _db.UserHostRoles.Any(uhr =>
+                uhr.ListingId == request.ListingId &&
+                uhr.CoHostId == request.CoHostUserId
+            );
+
+            if (alreadyAssigned)
+                throw new Exception("This user is already a cohost for this listing");
+
+            var coHostRole = new UserHostRoles
+            {
+                Id = Guid.NewGuid(),
+                HostId = currentUserGuid,
+                CoHostId = request.CoHostUserId,
+                ListingId = request.ListingId,
+                Role = RolesEnum.User,
+                Permissions = request.Permissions
+            };
+
+            _db.UserHostRoles.Add(coHostRole);
+            _db.SaveChanges();
+
+            return new AssignCoHostResponse
+            {
+                ListingId = request.ListingId,
+                CoHostUserId = request.CoHostUserId,
+                Permissions = request.Permissions
+            };
+        }
+
     }
 }
