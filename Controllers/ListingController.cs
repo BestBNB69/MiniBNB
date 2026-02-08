@@ -32,7 +32,7 @@ namespace MiniBNB.Controllers
         }
 
         [Authorize]
-        [HttpPost("create")]
+        [HttpPost]
         public IActionResult CreateListing(CreateListingRequest request)
         {
             try
@@ -75,6 +75,20 @@ namespace MiniBNB.Controllers
             catch
             {
                 return StatusCode(500, new { success = false, message = "Error deleting listing." });
+            }
+        }
+        [Authorize]
+        [HttpPost("filter")]
+        public IActionResult FilterListing (FilterListingsRequest request)
+        {
+            try
+            {
+                FilterListingsResponse response = _listingService.FilterListings(request);
+                return Ok(new { success = true, PaginatedListings = response});
+            }
+            catch 
+            {
+                return StatusCode(500, new { success = false, message = "Error Paginating Listings" });
             }
         }
     }

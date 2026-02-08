@@ -75,12 +75,28 @@ namespace MiniBNB.Services
                 HostEmail = Host.EmailAddress
             };
 
+            var listingImages = new List<ListingImageResponse>();
+
+            if (listings.Images != null)
+            {
+                foreach (ListingImages image in listings.Images)
+                {
+                    listingImages.Add(new ListingImageResponse
+                    {
+                        Id = image.Id,
+                        ImageUrl = image.ImageUrl,
+                        IsCover = image.IsCover,
+                        Order = image.Order
+                    });
+                }
+            }
+
             return new GetListingResponse { 
                     Title = listings.Title,
                     Description = listings.Description,
                     Surface = listings.Size,
                     PricePerNight = listings.Price,
-                    Photos = listings.Images.ToList(),
+                    Photos = listingImages,
                     HostInfo = hostInfo,
                     City = listings.City,
                     Address = listings.Address,
@@ -96,10 +112,12 @@ namespace MiniBNB.Services
         }
         public UpdateAndCreateListingResponse CreateListing(CreateListingRequest request)
         {
-            try {
+            try
+            {
+                var userId = Guid.Parse(GetUserIdFromToken());
 
                 Users host = _db.Users
-                                .SingleOrDefault(u => u.Id.ToString() == GetUserIdFromToken())!;
+                                .Single(u => u.Id == userId);
 
                 Listings listings = new Listings
                 {
@@ -108,104 +126,131 @@ namespace MiniBNB.Services
                     Description = request.Description,
                     City = request.City,
                     Address = request.Address,
-                    PostalCode = request?.PostalCode,
-                    Country = request!.Country,
+                    PostalCode = request.PostalCode,
+                    Country = request.Country,
                     Price = request.PricePerNight,
                     Size = request.Surface,
                     Available = request.Available,
                     CreatedAt = DateTime.UtcNow,
                     MaxPersons = request.MaxGuests,
-                    LocationTags = request?.Location ?? null,
-                    EquipmentTags = request?.Amenities ?? null   
+                    LocationTags = request.Location,
+                    EquipmentTags = request.Amenities
                 };
 
+                // Host role
                 UserHostRoles hostRoles = new UserHostRoles
                 {
-                    HostId = Guid.Parse(GetUserIdFromToken()),
+                    HostId = userId,
                     Role = RolesEnum.Host,
                     ListingId = listings.Id
                 };
 
-                foreach (CreateImageRequest image in request!.createImages)
+                listings.UserHostRoles.Add(hostRoles);
+                _db.UserHostRoles.Add(hostRoles);
+
+                
+                string imagesBasePath = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    "images",
+                    "listings",
+                    listings.Id.ToString()
+                );
+
+                Directory.CreateDirectory(imagesBasePath);
+
+                foreach (CreateImageRequest image in request.Images)
                 {
+                    var imageId = Guid.NewGuid();
+                    var fileName = $"{imageId}.jpg"; // or detect mime type later
+                    var filePath = Path.Combine(imagesBasePath, fileName);
+
+                    // Save image bytes to disk
+                    File.WriteAllBytes(filePath, image.ImageData);
 
                     ListingImages listingImage = new ListingImages
                     {
-                        Id = Guid.NewGuid(),
-                        ImageUrl = image.ImageUrl,
+                        Id = imageId,
+                        ListingId = listings.Id,
+                        ImageUrl = $"/images/listings/{listings.Id}/{fileName}",
                         IsCover = image.IsCover,
                         Order = image.Order,
-                        ListingId = listings.Id
+                        CreatedAt = DateTime.UtcNow
                     };
+
+                    _db.ListingImages.Add(listingImage);
                 }
 
-                listings.UserHostRoles.Add(hostRoles);
-                _db.UserHostRoles.Add(hostRoles);
                 _db.Listings.Add(listings);
                 _db.SaveChanges();
-                return new UpdateAndCreateListingResponse{ ListingId = listings.Id };
+
+                return new UpdateAndCreateListingResponse
+                {
+                    ListingId = listings.Id
+                };
             }
-            catch {
+            catch (Exception ex)
+            {
+                // log ex if you want
                 throw new Exception("Error creating listing");
             }
         }
+
 
         public void DeleteListing(DeleteListingRequest request)
         {
             try
             {
-                string CurrentUserId = GetUserIdFromToken();
-                
+                string currentUserId = GetUserIdFromToken();
 
+                // Load listing with images
                 UserHostRoles? hostUser = _db.UserHostRoles
-                                            .Include(uhr => uhr.Listing)
-                                            .FirstOrDefault(uhr => uhr.HostId.ToString() == CurrentUserId && uhr.ListingId == request.ListingId 
-                                            || uhr.CoHostId.ToString() == CurrentUserId && uhr.ListingId == request.ListingId);
-
+                    .Include(uhr => uhr.Listing)
+                        .ThenInclude(l => l.Images) // include images
+                    .FirstOrDefault(uhr =>
+                        (uhr.HostId.ToString() == currentUserId || uhr.CoHostId.ToString() == currentUserId)
+                        && uhr.ListingId == request.ListingId);
 
                 if (hostUser == null)
                     throw new Exception("Listing not found");
 
-                Guid userHostId = hostUser.HostId;
-
-                
-
-
-                //Reomoved for now until roles are implemented
-
-                /*if (hostUser != null)
-                {
-                    List<UserHostRoles> CoHostPermissions = hostUser.CoHostRoles.ToList();
-                    foreach (var coHost in CoHostPermissions)
-                    {
-                        if (coHost.CoHostId == Guid.Parse(CurrentUserId!))
-                        {
-                            if (coHost.Role.Permission == PermissionEnum.UpdateListings)
-                            {
-                                _db.Update(listings);
-                                _db.SaveChanges();
-                                return new UpdateAndCreateListingResponse { ListingId = listings.Id };
-                            }
-                            else
-                            {
-                                throw new Exception("You do not have permission to manage this listing");
-                            }
-                        }
-                    }
-                }*/
-
-                if (userHostId != Guid.Parse(CurrentUserId!))
+                if (hostUser.HostId != Guid.Parse(currentUserId))
                     throw new Exception("You are not the host of this listing");
 
                 Listings listings = hostUser.Listing!;
+
+                // Delete image files from disk
+                foreach (var image in listings.Images)
+                {
+                    if (!string.IsNullOrEmpty(image.ImageUrl))
+                    {
+                        // Construct the full path
+                        string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", image.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
+                        if (File.Exists(fullPath))
+                        {
+                            File.Delete(fullPath);
+                        }
+                    }
+                }
+
+                // Optionally delete the listing folder if you store images per listing
+                string listingFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "listings", listings.Id.ToString());
+                if (Directory.Exists(listingFolder))
+                {
+                    Directory.Delete(listingFolder, true); // recursive delete
+                }
+
+                // Remove listing from DB
                 _db.Remove(listings);
                 _db.SaveChanges();
             }
             catch
             {
-                throw new Exception("Error updating listing");
+                throw new Exception("Error deleting listing");
             }
         }
+
         public UpdateAndCreateListingResponse UpdateListing(Guid ListingId, UpdateListingRequest request)
         {
             try
@@ -220,11 +265,18 @@ namespace MiniBNB.Services
                 if (hostUser == null)
                     throw new Exception("Listing not found");
 
-
                 Guid userHostId = hostUser.HostId;
+
+                if (userHostId != Guid.Parse(CurrentUserId!))
+                    throw new Exception("You are not the host of this listing");
+
+
 
                 Listings listings = hostUser.Listing!;
 
+                var existingImages = _db.ListingImages
+                    .Where(li => li.ListingId == listings.Id)
+                    .ToList();
 
                 listings.Title = request.Title;
                 listings.Description = request.Description;
@@ -239,9 +291,9 @@ namespace MiniBNB.Services
                 listings.MaxPersons = request.MaxGuests;
                 listings.LocationTags = request?.Location ?? null;
                 listings.EquipmentTags = request?.Amenities ?? null;
-                
+
                 //Reomoved for now until roles are implemented
-                
+
                 /*if (hostUser != null)
                 {
                     List<UserHostRoles> CoHostPermissions = hostUser.CoHostRoles.ToList();
@@ -263,10 +315,84 @@ namespace MiniBNB.Services
                     }
                 }*/
 
-                if (userHostId != Guid.Parse(CurrentUserId!))
-                    throw new Exception("You are not the host of this listing");
+                string imagesBasePath = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    "images",
+                    "listings",
+                    listings.Id.ToString()
+                );
 
-                
+                Directory.CreateDirectory(imagesBasePath);
+
+                var incomingImageIds = request.Images
+                    .Where(i => i.Id.HasValue)
+                    .Select(i => i.Id!.Value)
+                    .ToHashSet();
+
+                var imagesToDelete = existingImages
+                    .Where(img => !incomingImageIds.Contains(img.Id))
+                    .ToList();
+
+                //delete images from disk and db that were not specified in the update request
+                foreach (var img in imagesToDelete)
+                {
+                    var filePath = Path.Combine(
+                        Directory.GetCurrentDirectory(),
+                        "wwwroot",
+                        img.ImageUrl.TrimStart('/')
+                    );
+
+                    if (File.Exists(filePath))
+                        File.Delete(filePath);
+
+                    _db.ListingImages.Remove(img);
+                }
+
+                //update images
+                foreach (var image in request.Images.Where(i => i.Id.HasValue))
+                {
+                    var dbImage = existingImages.Single(i => i.Id == image.Id);
+
+                    dbImage.Order = image.Order;
+                    dbImage.IsCover = image.IsCover;
+
+                    if (image.ImageData != null && image.ImageData.Length > 0)
+                    {
+                        var filePath = Path.Combine(
+                            Directory.GetCurrentDirectory(),
+                            "wwwroot",
+                            dbImage.ImageUrl.TrimStart('/')
+                        );
+
+                        File.WriteAllBytes(filePath, image.ImageData);
+                    }
+                }
+
+                //add new images
+                foreach (var image in request.Images.Where(i => !i.Id.HasValue))
+                {
+                    if (image.ImageData == null)
+                        throw new Exception("Image data missing");
+
+                    var imageId = Guid.NewGuid();
+                    var fileName = $"{imageId}.jpg";
+                    var filePath = Path.Combine(imagesBasePath, fileName);
+
+                    File.WriteAllBytes(filePath, image.ImageData);
+
+                    _db.ListingImages.Add(new ListingImages
+                    {
+                        Id = imageId,
+                        ListingId = listings.Id,
+                        ImageUrl = $"/images/listings/{listings.Id}/{fileName}",
+                        IsCover = image.IsCover,
+                        Order = image.Order,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+
                 _db.Update(listings);
                 _db.SaveChanges();
                 return new UpdateAndCreateListingResponse { ListingId = listings.Id };
@@ -275,6 +401,121 @@ namespace MiniBNB.Services
             {
                 throw new Exception("Error updating listing");
             }
+        }
+    
+
+    public FilterListingsResponse FilterListings(FilterListingsRequest request)
+        {
+            // Start query
+            var query = _db.Listings
+                .Include(l => l.Images)
+                .Include(l => l.UserHostRoles)
+                    .ThenInclude(uhr => uhr.Host)
+                .AsQueryable();
+
+            // ===== Apply filters =====
+            if (!string.IsNullOrWhiteSpace(request.City))
+                query = query.Where(l => l.City.ToLower().Contains(request.City.ToLower()));
+
+            if (!string.IsNullOrWhiteSpace(request.Country))
+                query = query.Where(l => l.Country.ToLower() == request.Country.ToLower());
+
+            if (request.PriceMin.HasValue)
+                query = query.Where(l => l.Price >= request.PriceMin.Value);
+
+            if (request.PriceMax.HasValue)
+                query = query.Where(l => l.Price <= request.PriceMax.Value);
+
+            if (request.MaxGuests.HasValue)
+                query = query.Where(l => l.MaxPersons >= request.MaxGuests.Value);
+
+            if (request.Available.HasValue)
+                query = query.Where(l => l.Available == request.Available.Value);
+
+            if (request.SurfaceMin.HasValue)
+                query = query.Where(l => l.Size >= request.SurfaceMin.Value);
+
+            if (request.SurfaceMax.HasValue)
+                query = query.Where(l => l.Size <= request.SurfaceMax.Value);
+
+            // Location tags filter (all tags in request must exist in listing)
+            if (request.LocationTags != null && request.LocationTags.Any())
+                query = query.Where(l => l.LocationTags != null && request.LocationTags.All(tag => l.LocationTags.Contains(tag)));
+
+            // Equipment tags filter (all requested amenities must exist)
+            if (request.EquipmentTags != null && request.EquipmentTags.Any())
+                query = query.Where(l => l.EquipmentTags != null && request.EquipmentTags.All(tag => l.EquipmentTags.Contains(tag)));
+
+            // ===== Sorting =====
+            query = (request.SortBy, request.SortOrder) switch
+            {
+                (ListingSortBy.Price, SortOrder.Ascending) => query.OrderBy(l => l.Price),
+                (ListingSortBy.Price, SortOrder.Descending) => query.OrderByDescending(l => l.Price),
+                (ListingSortBy.Surface, SortOrder.Ascending) => query.OrderBy(l => l.Size),
+                (ListingSortBy.Surface, SortOrder.Descending) => query.OrderByDescending(l => l.Size),
+                (ListingSortBy.MaxGuests, SortOrder.Ascending) => query.OrderBy(l => l.MaxPersons),
+                (ListingSortBy.MaxGuests, SortOrder.Descending) => query.OrderByDescending(l => l.MaxPersons),
+                (ListingSortBy.CreatedAt, SortOrder.Ascending) => query.OrderBy(l => l.CreatedAt),
+                (ListingSortBy.CreatedAt, SortOrder.Descending) => query.OrderByDescending(l => l.CreatedAt),
+                _ => query.OrderBy(l => l.Price)
+            };
+            if (request.PageSize == 0)
+                request.PageSize = 10;
+            // ===== Pagination =====
+            int totalItems = query.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)request.PageSize);
+            if (request.Page == 0)
+                request.Page = 1;
+            var listingsPage = query
+                .Skip((request.Page - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .ToList();
+
+            // ===== Map to DTO =====
+            var listingResponses = listingsPage.Select(l =>
+            {
+                var host = l.UserHostRoles.First().Host;
+
+                return new GetListingResponse
+                {
+                    HostInfo = new HostInfo
+                    {
+                        HostId = host.Id,
+                        HostName = host.Name,
+                        HostEmail = host.EmailAddress
+                    },
+                    Title = l.Title,
+                    Description = l.Description,
+                    City = l.City,
+                    Address = l.Address,
+                    PostalCode = l.PostalCode,
+                    Country = l.Country,
+                    PricePerNight = l.Price,
+                    MaxGuests = l.MaxPersons,
+                    Price = l.Price,
+                    Surface = l.Size,
+                    Available = l.Available,
+                    Location = l.LocationTags,
+                    Equipment = l.EquipmentTags,
+                    Photos = l.Images.Select(img => new ListingImageResponse
+                    {
+                        Id = img.Id,
+                        ImageUrl = img.ImageUrl,
+                        IsCover = img.IsCover,
+                        Order = img.Order
+                    }).ToList()
+                };
+            }).ToList();
+            
+            // ===== Return paginated response =====
+            return new FilterListingsResponse
+            {
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalItems = totalItems,
+                TotalPages = totalPages,
+                Listings = listingResponses
+            };
         }
     }
 }

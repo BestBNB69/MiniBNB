@@ -13,7 +13,7 @@ namespace MiniBNB.Models
         public required string Country { get; set; }
 
         public decimal Price { get; set; }
-        public int? MaxPersons { get; set; } = null;
+        public int? MaxPersons { get; set; } = null!;
         public int Size { get; set; }
         public bool Available { get; set; }
         public DateTime CreatedAt { get; set; }

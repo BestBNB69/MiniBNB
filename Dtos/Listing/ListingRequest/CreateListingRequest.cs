@@ -17,13 +17,12 @@ namespace MiniBNB.Dtos.Listing.ListingRequest
         public bool Available { get; set; }
         public List<Locations>? Location { get; set; } = null;
         public List<Equipments>? Amenities { get; set; } = null;
-        public List<CreateImageRequest> createImages { get; set; } = new List<CreateImageRequest>();
+        public List<CreateImageRequest> Images { get; set; } = new List<CreateImageRequest>();
 
     }
 
     public class CreateImageRequest
     {
-        public string ImageUrl { get; set; } = null!;
         public bool IsCover { get; set; }
         public int Order { get; set; }
         public Byte[] ImageData { get; set; } = null!;
