@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using MiniBNB.Dtos.Listing.ListingRequest;
 using MiniBNB.Dtos.Listing.ListingResponse;
+using MiniBNB.Dtos.Message.MessageRequest;
+using MiniBNB.Dtos.Message.MessageResponse;
 using MiniBNB.Models;
 using Models.AppDbContext;
 using System.Linq;

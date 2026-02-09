@@ -1,23 +1,18 @@
 version: "3.9"
 
 services:
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: miniBNB_db
-    restart: unless-stopped
-
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "Ensure!SimilePr0ject"
-      MSSQL_PID: "Developer"
-
-    ports:
-      - "1433:1433"
-
-    volumes:
-      - sqlserver_data:/var/opt/mssql
+    backend:
+        build:
+            context: ./backend
+        container_name: minibnb-api
+        depends_on:
+            - postgres
+        environment:
+            ASPNETCORE_ENVIRONMENT: Development
+            ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=minibnb;Username=minibnb;Password=minibnb
+        ports:
+            - "5235:8080"
 
 
 volumes:
-  sqlserver_data:
-    name: miniBNB_sqlserver_data  
+  pgdata:
