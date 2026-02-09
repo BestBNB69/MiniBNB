@@ -1,4 +1,3 @@
-
 namespace MiniBNB.Models
 {
     public class Listings
@@ -51,14 +50,14 @@ namespace MiniBNB.Models
         Parking,
         LaveLinge,
         SecheLinge,
-        Cheminée,
+        CheminÃ©e,
         Jardin,
         Balcon,
         Terrasse,
         Ascenseur,
         SalleDeSport,
         Spa,
-        AnimauxAcceptés,
+        AnimauxAcceptÃ©s,
         Refrigerateur,
         Vaisselle,
         Four,

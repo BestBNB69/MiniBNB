@@ -13,7 +13,7 @@ public class JwtService
         _config = config;
     }
 
-    public string GenerateToken(string userId, string email)
+    public string GenerateToken(string userId, string email, bool remind = false)
     {
         var jwtSettings = _config.GetSection("Jwt");
         var key = Encoding.ASCII.GetBytes(jwtSettings["Key"]);
@@ -26,7 +26,7 @@ public class JwtService
                 new Claim(ClaimTypes.NameIdentifier, userId),
                 new Claim(ClaimTypes.Email, email)
             }),
-            Expires = DateTime.UtcNow.AddMinutes(double.Parse(jwtSettings["ExpiresMinutes"])),
+            Expires = remind ? DateTime.UtcNow.AddMinutes(60*24*7) : DateTime.UtcNow.AddMinutes(double.Parse(jwtSettings["ExpiresMinutes"])),
             Issuer = jwtSettings["Issuer"],
             Audience = jwtSettings["Audience"],
             SigningCredentials = new SigningCredentials(

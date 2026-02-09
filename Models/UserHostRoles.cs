@@ -24,10 +24,4 @@ namespace MiniBNB.Models
         Admin,
     }
 
-    public enum PermissionEnum
-    {
-        RespondToMessages,
-        AccessMessages,
-        UpdateListings,
-    }
 }
