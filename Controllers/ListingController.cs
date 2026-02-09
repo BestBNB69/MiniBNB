@@ -55,7 +55,7 @@ namespace MiniBNB.Controllers
         }
 
         [Authorize]
-        [HttpPost()]
+        [HttpPost]
         public IActionResult CreateListing(CreateListingRequest request)
         {
             try
@@ -98,6 +98,35 @@ namespace MiniBNB.Controllers
             catch
             {
                 return StatusCode(500, new { success = false, message = "Error deleting listing." });
+            }
+        }
+        [Authorize]
+        [HttpPost("filter")]
+        public IActionResult FilterListing(FilterListingsRequest request)
+        {
+            try
+            {
+                FilterListingsResponse response = _listingService.FilterListings(request);
+                return Ok(new { success = true, PaginatedListings = response });
+            }
+            catch
+            {
+                return StatusCode(500, new { success = false, message = "Error Paginating Listings" });
+            }
+        }
+
+        [Authorize]
+        [HttpPost("cohost")]
+        public IActionResult AssignCoHost(AssignCoHostRequest request)
+        {
+            try
+            {
+                AssignCoHostResponse response = _listingService.AssignCoHost(request);
+                return Ok(new { success = true, CoHost = response });
+            }
+            catch
+            {
+                return StatusCode(500, new { success = false, Exception = "Error assigning CoHost" });
             }
         }
     }

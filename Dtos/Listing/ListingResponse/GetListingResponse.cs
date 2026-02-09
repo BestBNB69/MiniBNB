@@ -14,13 +14,13 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public string? PostalCode { get; set; }
         public required string Country { get; set; }
         public decimal PricePerNight { get; set; }
-        public int MaxGuests { get; set; }
-        public int Price { get; set; }
+        public int? MaxGuests { get; set; }
+        public decimal Price { get; set; }
         public int Surface { get; set; }
         public bool Available { get; set; }
         public List<Locations>? Location { get; set; } = null;
         public List<Equipments>? Equipment { get; set; } = null;
-        public required List<ImagesDTO> Photos { get; set; }
+        public required List<ListingImageResponse> Photos { get; set; }
     }
 
     public class HostInfo
@@ -28,6 +28,13 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public Guid HostId { get; set; }
         public required string HostName { get; set; }
         public required string HostEmail { get; set; }
+    }
+    public class ListingImageResponse
+    {
+        public Guid Id { get; set; }
+        public required string ImageUrl { get; set; }
+        public bool IsCover { get; set; }
+        public int Order { get; set; }
     }
 }
 

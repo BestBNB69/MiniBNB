@@ -123,6 +123,7 @@ try
         app.UseSwaggerUI();
     }
 
+    app.UseStaticFiles();
 
     /*  using (var scope = app.Services.CreateScope())
       {
