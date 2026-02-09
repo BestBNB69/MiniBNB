@@ -19,6 +19,7 @@ namespace Models.AppDbContext
         public DbSet<Conversation> Conversations => Set<Conversation>();
         public DbSet<Messages> Messages => Set<Messages>();
         public DbSet<ListingImages> ListingImages => Set<ListingImages>();
+        public DbSet<Ratings> Ratings => Set<Ratings>();
 
         //  NEW
         public DbSet<Comments> Comments => Set<Comments>();
