@@ -21,6 +21,8 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public List<Locations>? Location { get; set; } = null;
         public List<Equipments>? Equipment { get; set; } = null;
         public required List<ListingImageResponse> Photos { get; set; }
+        public double AverageRating { get; set; } = 0;
+        public int TotalReviews { get; set; } = 0;
     }
 
     public class HostInfo

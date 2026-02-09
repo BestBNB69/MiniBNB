@@ -1,15 +1,12 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
-using MiniBNB.Dtos.Listing.ListingRequest;
+﻿using MiniBNB.Dtos.Listing.ListingRequest;
 using MiniBNB.Dtos.Listing.ListingResponse;
-using MiniBNB.Dtos.Message.MessageRequest;
-using MiniBNB.Dtos.Message.MessageResponse;
-using MiniBNB.Models;
 using Models.AppDbContext;
-using System.Linq;
+using MiniBNB.Models;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Authorization;
 
 
 
@@ -43,34 +40,18 @@ namespace MiniBNB.Services
             catch(Exception e)
             {
                 throw e;
-            }  
+            }
+            
         
         }
-        public List<GetListingsResponse> GetAllListings()
+        public List<Listings> GetAllListings()
         {
 
-            List<GetListingsResponse> listings = _db.Listings.Select(l => new GetListingsResponse
-            {
-                Id = l.Id,
-                Title = l.Title,
-                Description = l.Description,
-                Surface = l.Size,
-                PricePerNight = l.Price,
-                Photos = l.Images.ToList(),
-                City = l.City,
-                Address = l.Address,
-                PostalCode = l.PostalCode,
-                Country = l.Country,
-                MaxGuests = l.MaxPersons ?? 0,
-                Available = l.Available,
-                Location = l.LocationTags ?? null,
-                Equipment = l.EquipmentTags ?? null
-            }).ToList();
-            //_db.Listings
-            //.Include(l => l.Images)
-            //.Include(l => l.UserHostRoles)
-            //.ThenInclude(uhr => uhr.Host)
-            //.ToList();
+            List<Listings> listings = _db.Listings
+                .Include(l => l.Images)
+                //.Include(l => l.UserHostRoles)
+                //.ThenInclude(uhr => uhr.Host)
+                .ToList();
 
             if (listings == null)
                 throw new Exception("Listing not found");
@@ -121,65 +102,63 @@ namespace MiniBNB.Services
 
         public GetListingResponse GetListing(GetListingRequest request)
         {
-                  
+            Users currentUser = _db.Users
+                .Include(u => u.HostRoles)
+                .FirstOrDefault(u => u.Id.ToString() == GetUserIdFromToken())!;
+
             Listings? listings = _db.Listings
                 .Include(l => l.Images)
                 .Include(l => l.UserHostRoles)
-                .ThenInclude(uhr => uhr.Host)
+                    .ThenInclude(uhr => uhr.Host)
                 .FirstOrDefault(l => l.Id == request.ListingId);
-            
-            if (listings == null)
-                            throw new Exception("Listing not found");
 
-            Guid  userHostId = listings!.UserHostRoles.First().HostId;
-            
-            Users Host = _db.Users
-                            .FirstOrDefault(u => u.Id == userHostId)!;
+            if (listings == null)
+                throw new Exception("Listing not found");
+
+            Guid userHostId = listings!.UserHostRoles.First().HostId;
+            Users Host = _db.Users.FirstOrDefault(u => u.Id == userHostId)!;
 
             HostInfo hostInfo = new HostInfo
             {
                 HostId = Host.Id,
                 HostName = Host.Name,
-                HostEmail = Host.EmailAddress,
-                joinedYear = Host.CreatedAt
+                HostEmail = Host.EmailAddress
             };
 
-            var listingImages = new List<ListingImageResponse>();
-
-            if (listings.Images != null)
+            var listingImages = listings.Images?.Select(image => new ListingImageResponse
             {
-                foreach (ListingImages image in listings.Images)
-                {
-                    listingImages.Add(new ListingImageResponse
-                    {
-                        Id = image.Id,
-                        ImageUrl = image.ImageUrl,
-                        IsCover = image.IsCover,
-                        Order = image.Order
-                    });
-                }
-            }
+                Id = image.Id,
+                ImageUrl = image.ImageUrl,
+                IsCover = image.IsCover,
+                Order = image.Order
+            }).ToList() ?? new List<ListingImageResponse>();
 
-            return new GetListingResponse { 
-                    Id = listings.Id,
-                    Title = listings.Title,
-                    Description = listings.Description,
-                    Surface = listings.Size,
-                    PricePerNight = listings.Price,
-                    Photos = listingImages,
-                    HostInfo = hostInfo,
-                    City = listings.City,
-                    Address = listings.Address,
-                    PostalCode = listings?.PostalCode,
-                    Country = listings.Country,
-                    MaxGuests = listings?.MaxPersons ?? 0,
-                    Available = listings?.Available ?? false,
-                    Location = listings?.LocationTags ?? null,
-                    Equipment = listings?.EquipmentTags ?? null
+            var ratings = _db.Ratings.Where(r => r.ListingId == request.ListingId && r.Score != null);
+            double averageRating = ratings.Any() ? ratings.Average(r => r.Score) : 0;
+            int totalReviews = ratings.Count();
 
+            return new GetListingResponse
+            {
+                Title = listings.Title,
+                Description = listings.Description,
+                Surface = listings.Size,
+                PricePerNight = listings.Price,
+                Photos = listingImages,
+                HostInfo = hostInfo,
+                City = listings.City,
+                Address = listings.Address,
+                PostalCode = listings?.PostalCode,
+                Country = listings.Country,
+                MaxGuests = listings?.MaxPersons ?? 0,
+                Available = listings?.Available ?? false,
+                Location = listings?.LocationTags ?? null,
+                Equipment = listings?.EquipmentTags ?? null,
+
+                AverageRating = averageRating,
+                TotalReviews = totalReviews
             };
-            
         }
+
         public UpdateAndCreateListingResponse CreateListing(CreateListingRequest request)
         {
             try
@@ -202,7 +181,6 @@ namespace MiniBNB.Services
                     Size = request.Surface,
                     Available = request.Available,
                     CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow,
                     MaxPersons = request.MaxGuests,
                     LocationTags = request.Location,
                     EquipmentTags = request.Amenities
