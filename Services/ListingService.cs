@@ -1,12 +1,13 @@
-﻿using MiniBNB.Dtos.Listing.ListingRequest;
-using MiniBNB.Dtos.Listing.ListingResponse;
-using Models.AppDbContext;
-using MiniBNB.Models;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
-using Microsoft.AspNetCore.Authorization;
+using MiniBNB.Dtos.Listing.ListingRequest;
+using MiniBNB.Dtos.Listing.ListingResponse;
+using MiniBNB.Models;
+using Models.AppDbContext;
+using System.Linq;
+using System.Security.Claims;
 
 
 
@@ -40,18 +41,34 @@ namespace MiniBNB.Services
             catch(Exception e)
             {
                 throw e;
-            }
-            
+            }  
         
         }
-        public List<Listings> GetAllListings()
+        public List<GetListingsResponse> GetAllListings()
         {
 
-            List<Listings> listings = _db.Listings
-                .Include(l => l.Images)
-                //.Include(l => l.UserHostRoles)
-                //.ThenInclude(uhr => uhr.Host)
-                .ToList();
+            List<GetListingsResponse> listings = _db.Listings.Select(l => new GetListingsResponse
+            {
+                Id = l.Id,
+                Title = l.Title,
+                Description = l.Description,
+                Surface = l.Size,
+                PricePerNight = l.Price,
+                Photos = l.Images.ToList(),
+                City = l.City,
+                Address = l.Address,
+                PostalCode = l.PostalCode,
+                Country = l.Country,
+                MaxGuests = l.MaxPersons ?? 0,
+                Available = l.Available,
+                Location = l.LocationTags ?? null,
+                Equipment = l.EquipmentTags ?? null
+            }).ToList();
+            //_db.Listings
+            //.Include(l => l.Images)
+            //.Include(l => l.UserHostRoles)
+            //.ThenInclude(uhr => uhr.Host)
+            //.ToList();
 
             if (listings == null)
                 throw new Exception("Listing not found");
@@ -129,7 +146,13 @@ namespace MiniBNB.Services
                     Description = listings.Description,
                     Surface = listings.Size,
                     PricePerNight = listings.Price,
-                    Photos = listings.Images.ToList(),
+                    Photos = listings.Images.Select(i => new ImagesDTO
+                    {
+                        Id = i.Id,
+                        ImageUrl = i.ImageUrl,
+                        IsCover = i.IsCover,
+                        Order = i.Order,
+                    }).ToList(),
                     HostInfo = hostInfo,
                     City = listings.City,
                     Address = listings.Address,
@@ -163,6 +186,7 @@ namespace MiniBNB.Services
                     Size = request.Surface,
                     Available = request.Available,
                     CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
                     MaxPersons = request.MaxGuests,
                     LocationTags = request?.Location ?? null,
                     EquipmentTags = request?.Amenities ?? null   

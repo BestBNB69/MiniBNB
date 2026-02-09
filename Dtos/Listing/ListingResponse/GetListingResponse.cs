@@ -20,7 +20,7 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public bool Available { get; set; }
         public List<Locations>? Location { get; set; } = null;
         public List<Equipments>? Equipment { get; set; } = null;
-        public required List<ListingImages> Photos { get; set; }
+        public required List<ImagesDTO> Photos { get; set; }
     }
 
     public class HostInfo

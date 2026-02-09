@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MiniBNB.Dtos.Listing.ListingResponse;
 using MiniBNB.Models;
 
 namespace Models.AppDbContext

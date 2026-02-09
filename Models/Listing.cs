@@ -1,4 +1,3 @@
-
 namespace MiniBNB.Models
 {
     public class Listings
@@ -16,7 +15,6 @@ namespace MiniBNB.Models
         public int? MaxPersons { get; set; } = null;
         public int Size { get; set; }
         public bool Available { get; set; } = false;
-        public int Rating { get; set; } 
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 

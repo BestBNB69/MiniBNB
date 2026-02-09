@@ -14,7 +14,6 @@ namespace MiniBNB.Models
         public Listings? Listing { get; set; } = null;
 
         public RolesEnum Role { get; set; } = RolesEnum.User;
-        public PermissionEnum? Permission { get; set; } = null;
 
     }
     public enum RolesEnum
@@ -24,10 +23,4 @@ namespace MiniBNB.Models
         Admin,
     }
 
-    public enum PermissionEnum
-    {
-        RespondToMessages,
-        AccessMessages,
-        UpdateListings,
-    }
 }
