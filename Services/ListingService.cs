@@ -219,17 +219,36 @@ namespace MiniBNB.Services
 
                 Listings listings = hostUser.Listing!;
 
-                // Delete image files from disk
-                foreach (var image in listings.Images)
+                if (hostUser.CoHostId != null)
                 {
-                    if (!string.IsNullOrEmpty(image.ImageUrl))
+                    PermissionEnum[] permissionsEnum = hostUser.Permissions;
+                    if (permissionsEnum != null)
                     {
-                        // Construct the full path
-                        string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", image.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-
-                        if (File.Exists(fullPath))
+                        bool hasupdatePermission = permissionsEnum.Contains(PermissionEnum.UpdateListings);
+                        if (hasupdatePermission == false)
                         {
-                            File.Delete(fullPath);
+                            throw new Exception("you do not have permission to delete this listing");
+                        }
+                    }
+                    else
+                    {
+                        throw new Exception("you do not have permission to delete this listing");
+                    }
+                }
+
+                // Delete image files from disk
+                if(listings.Images != null){
+                    foreach (var image in listings.Images)
+                    {
+                        if (!string.IsNullOrEmpty(image.ImageUrl))
+                        {
+                            // Construct the full path
+                            string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", image.ImageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+
+                            if (File.Exists(fullPath))
+                            {
+                                File.Delete(fullPath);
+                            }
                         }
                     }
                 }
@@ -294,26 +313,22 @@ namespace MiniBNB.Services
 
                 //Reomoved for now until roles are implemented
 
-                /*if (hostUser != null)
+                if (hostUser.CoHostId != null)
                 {
-                    List<UserHostRoles> CoHostPermissions = hostUser.CoHostRoles.ToList();
-                    foreach (var coHost in CoHostPermissions)
+                    PermissionEnum[] permissionsEnum = hostUser.Permissions;
+                    if (permissionsEnum != null)
                     {
-                        if (coHost.CoHostId == Guid.Parse(CurrentUserId!))
+                        bool hasupdatePermission = permissionsEnum.Contains(PermissionEnum.UpdateListings);
+                        if (hasupdatePermission == false)
                         {
-                            if (coHost.Role.Permission == PermissionEnum.UpdateListings)
-                            {
-                                _db.Update(listings);
-                                _db.SaveChanges();
-                                return new UpdateAndCreateListingResponse { ListingId = listings.Id };
-                            }
-                            else
-                            {
-                                throw new Exception("You do not have permission to manage this listing");
-                            }
+                            throw new Exception(CurrentUserId + " does not have permissions to update this listing");
                         }
                     }
-                }*/
+                    else
+                    {
+                        throw new Exception(CurrentUserId + " does not have permissions to update this listing");
+                    }
+                }
 
                 string imagesBasePath = Path.Combine(
                     Directory.GetCurrentDirectory(),
@@ -517,5 +532,55 @@ namespace MiniBNB.Services
                 Listings = listingResponses
             };
         }
+
+        public AssignCoHostResponse AssignCoHost(AssignCoHostRequest request)
+        {
+            string currentUserId = GetUserIdFromToken();
+            Guid currentUserGuid = Guid.Parse(currentUserId);
+
+            var hostRole = _db.UserHostRoles
+                .FirstOrDefault(uhr =>
+                    uhr.ListingId == request.ListingId &&
+                    uhr.HostId == currentUserGuid &&
+                    uhr.CoHostId == null &&
+                    uhr.Role == RolesEnum.Host
+                );
+
+            if (hostRole == null)
+                throw new Exception("You are not the host of this listing");
+
+            var coHostUser = _db.Users.FirstOrDefault(u => u.Id == request.CoHostUserId);
+            if (coHostUser == null)
+                throw new Exception("User not found");
+
+            bool alreadyAssigned = _db.UserHostRoles.Any(uhr =>
+                uhr.ListingId == request.ListingId &&
+                uhr.CoHostId == request.CoHostUserId
+            );
+
+            if (alreadyAssigned)
+                throw new Exception("This user is already a cohost for this listing");
+
+            var coHostRole = new UserHostRoles
+            {
+                Id = Guid.NewGuid(),
+                HostId = currentUserGuid,
+                CoHostId = request.CoHostUserId,
+                ListingId = request.ListingId,
+                Role = RolesEnum.User,
+                Permissions = request.Permissions
+            };
+
+            _db.UserHostRoles.Add(coHostRole);
+            _db.SaveChanges();
+
+            return new AssignCoHostResponse
+            {
+                ListingId = request.ListingId,
+                CoHostUserId = request.CoHostUserId,
+                Permissions = request.Permissions
+            };
+        }
+
     }
 }

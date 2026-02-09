@@ -14,7 +14,7 @@ namespace MiniBNB.Models
         public Listings? Listing { get; set; } = null;
 
         public RolesEnum Role { get; set; } = RolesEnum.User;
-        public PermissionEnum? Permission { get; set; } = null;
+        public PermissionEnum[]? Permissions { get; set; } = null;
 
     }
     public enum RolesEnum

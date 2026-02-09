@@ -30,6 +30,18 @@ namespace MiniBNB.Service
                 };
                 newUser.PasswordHash = _passwordHasher.HashPassword(newUser, request.PasswordHash);
                 _db.Add(newUser);
+
+                var newRole = new UserHostRoles
+                {
+                    Id = Guid.NewGuid(),
+                    HostId = newUser.Id,
+                    Role = RolesEnum.User,
+                    Permissions = null,
+                    ListingId = null,
+                    CoHostId = null
+                };
+
+                _db.Add(newRole);
                 _db.SaveChanges();
 
                 return new RegisterServiceResponse { Success = true, Error = null, User = newUser };

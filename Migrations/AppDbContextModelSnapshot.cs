@@ -311,8 +311,8 @@ namespace MiniBNB.Migrations
                     b.Property<Guid?>("ListingId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("Permission")
-                        .HasColumnType("integer");
+                    b.Property<int[]>("Permissions")
+                        .HasColumnType("integer[]");
 
                     b.Property<int>("Role")
                         .HasColumnType("integer");
