@@ -28,6 +28,7 @@ namespace MiniBNB.Dtos.Listing.ListingResponse
         public Guid HostId { get; set; }
         public required string HostName { get; set; }
         public required string HostEmail { get; set; }
+        public DateTime? joinedYear { get; set; }
     }
     public class ListingImageResponse
     {

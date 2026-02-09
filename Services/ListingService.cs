@@ -140,7 +140,8 @@ namespace MiniBNB.Services
             {
                 HostId = Host.Id,
                 HostName = Host.Name,
-                HostEmail = Host.EmailAddress
+                HostEmail = Host.EmailAddress,
+                joinedYear = Host.CreatedAt
             };
 
             var listingImages = new List<ListingImageResponse>();
@@ -160,6 +161,7 @@ namespace MiniBNB.Services
             }
 
             return new GetListingResponse { 
+                    Id = listings.Id,
                     Title = listings.Title,
                     Description = listings.Description,
                     Surface = listings.Size,
