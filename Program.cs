@@ -1,22 +1,22 @@
-
-using System;
-using Models.AppDbContext;
-using Microsoft.EntityFrameworkCore;
-using Scrutor;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Models.AppDbContext;
+
+
+
 AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
 {
-Console.WriteLine("Unhandled exception:");
-Console.WriteLine(e.ExceptionObject);
+    Console.WriteLine("Unhandled exception:");
+    Console.WriteLine(e.ExceptionObject);
 };
 
 TaskScheduler.UnobservedTaskException += (sender, e) =>
 {
-Console.WriteLine("Unobserved task exception:");
-Console.WriteLine(e.Exception);
-e.SetObserved();
+    Console.WriteLine("Unobserved task exception:");
+    Console.WriteLine(e.Exception);
+    e.SetObserved();
 };
 
 
@@ -60,7 +60,42 @@ try
     builder.Services.AddControllers();
     // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
     builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen();
+
+    var test = new OpenApiReference
+    {
+        Type = ReferenceType.SecurityScheme,
+        Id = "Bearer"
+    };
+
+    builder.Services.AddSwaggerGen(options =>
+    {
+        // Add JWT Authentication
+        options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "Bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Enter your JWT token in the format: Bearer {your token}"
+        });
+
+        options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    });
+
+    });
 
     builder.Services.AddDbContext<AppDbContext>(options =>
 
@@ -69,17 +104,17 @@ try
 );
 
 
-builder.Services.AddHttpContextAccessor();
+    builder.Services.AddHttpContextAccessor();
 
 
-builder.Services.Scan(scan => scan
-.FromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
-.AddClasses(classes => classes.Where(t => t.Name.EndsWith("Service")))
-.AsSelf()
-.WithScopedLifetime()
-);
+    builder.Services.Scan(scan => scan
+    .FromAssemblies(AppDomain.CurrentDomain.GetAssemblies())
+    .AddClasses(classes => classes.Where(t => t.Name.EndsWith("Service")))
+    .AsSelf()
+    .WithScopedLifetime()
+    );
 
-var app = builder.Build();
+    var app = builder.Build();
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
@@ -88,35 +123,35 @@ var app = builder.Build();
         app.UseSwaggerUI();
     }
 
+    app.UseStaticFiles();
 
-    using (var scope = app.Services.CreateScope())
-    {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    /*  using (var scope = app.Services.CreateScope())
+      {
+          var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        if (db.Database.CanConnect())
-        {
-            Console.WriteLine("? Database connection successful");
-        }
-        else
-        {
-            Console.WriteLine("? Database connection failed");
-        }
+          if (db.Database.CanConnect())
+          {
+              Console.WriteLine("? Database connection successful");
+          }
+          else
+          {
+              Console.WriteLine("? Database connection failed");
+          }
 
-        using (var scopeMigration = app.Services.CreateScope())
-        {
-            var dbMigration = scopeMigration.ServiceProvider.GetRequiredService<AppDbContext>();
-            dbMigration.Database.Migrate();
-        }
-    }
+          using (var scopeMigration = app.Services.CreateScope())
+          {
+              var dbMigration = scopeMigration.ServiceProvider.GetRequiredService<AppDbContext>();
+              dbMigration.Database.Migrate();
+          }
+      }*/
 
-    app.UseAuthentication();
-    app.UseAuthorization();
+
     app.UseCors("AllowAngular");
     app.UseHttpsRedirection();
 
-app.UseAuthentication();
+    app.UseAuthentication();
 
-app.UseAuthorization();
+    app.UseAuthorization();
 
     app.MapControllers();
 
