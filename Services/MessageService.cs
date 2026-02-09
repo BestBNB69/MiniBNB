@@ -219,25 +219,23 @@ namespace MiniBNB.Services
         {
             try
             {
-                List<GetUserResponse> contacts = new List<GetUserResponse>();
-                string currentUser = GetUserIdFromToken();
-                List<Guid> convsId = _db.Messages.Where(l => l.UserId == Guid.Parse(currentUser)).Select(l => l.ConversationId).Distinct().ToList();
-                foreach (var contact in convsId) 
-                {
-                    List<Users> users = _db.Messages.Where(l => l.ConversationId == contact && l.UserId != Guid.Parse(currentUser)).Select(l => l.User).Distinct().ToList();
-                    foreach(var u in users) 
+                Guid currentUserId = Guid.Parse(GetUserIdFromToken());
+
+                return _db.Messages
+                    .Where(m => m.UserId != currentUserId)
+                    .Where(m => _db.Messages
+                        .Any(myMsg => myMsg.ConversationId == m.ConversationId
+                                   && myMsg.UserId == currentUserId))
+                    .Select(m => m.User)
+                    .Distinct()
+                    .Select(u => new GetUserResponse
                     {
-                        GetUserResponse user = new GetUserResponse 
-                        {
-                            UserId = u.Id,
-                            UserName = u.Name,
-                            UserEmail = u.EmailAddress,
-                            CreatedAt = u.CreatedAt,
-                        };
-                        contacts.Add(user);
-                    }
-                }
-                return contacts;
+                        UserId = u.Id,
+                        UserName = u.Name,
+                        UserEmail = u.EmailAddress,
+                        CreatedAt = u.CreatedAt
+                    })
+                    .ToList();
             }
             catch (Exception ex) 
             {
