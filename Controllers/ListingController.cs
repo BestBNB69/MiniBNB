@@ -23,7 +23,7 @@ namespace MiniBNB.Controllers
         [HttpGet()]
         public IActionResult GetAllListings()
         {
-            List<GetListingsResponse> response = _listingService.GetAllListings();
+            List<Listings> response = _listingService.GetAllListings();
             if (response == null)
             {
                 return NotFound(new { success = false, message = "Listing not found." });
