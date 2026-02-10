@@ -19,8 +19,8 @@ namespace MiniBNB.Services
     {
         private readonly AppDbContext _db;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly ListingService _listingService;
-        public BookingService(AppDbContext db, IHttpContextAccessor httpContextAccessor, ListingService listingService)
+        private readonly IListingService _listingService; // just for mocking in tests
+        public BookingService(AppDbContext db, IHttpContextAccessor httpContextAccessor, IListingService listingService)
         {
             _db = db;
             _httpContextAccessor = httpContextAccessor;

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MiniBNB.Services;
 using Models.AppDbContext;
 
 
@@ -37,6 +38,9 @@ try
                 .AllowAnyMethod();
         });
     });
+
+    builder.Services.AddScoped<IListingService, ListingService>();
+
 
     builder.Services.AddAuthentication(options =>
     {
@@ -165,3 +169,5 @@ catch (Exception ex)
     Console.WriteLine("Press any key to exit...");
     Console.ReadKey();
 }
+
+public partial class Program { }
