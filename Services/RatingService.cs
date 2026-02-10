@@ -9,9 +9,9 @@ namespace MiniBNB.Services
     public class RatingService
     {
         private readonly AppDbContext _db;
-        private readonly ListingService _listingService;
+        private readonly IListingService _listingService;
 
-        public RatingService(AppDbContext db, ListingService listingService)
+        public RatingService(AppDbContext db, IListingService listingService)
         {
             _db = db;
             _listingService = listingService;

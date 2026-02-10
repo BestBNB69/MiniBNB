@@ -13,7 +13,12 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace MiniBNB.Services
 {
-    public class ListingService
+    public interface IListingService  // just for mocking in tests
+    {
+        string GetUserIdFromToken();
+    }
+
+    public class ListingService : IListingService
     {
         private readonly AppDbContext _db;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -23,7 +28,7 @@ namespace MiniBNB.Services
             _httpContextAccessor = httpContextAccessor;
         }
         
-        public string GetUserIdFromToken()
+        public virtual string GetUserIdFromToken()
         {
             try
             {
