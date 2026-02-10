@@ -134,7 +134,8 @@ namespace MiniBNB.Services
             {
                 HostId = Host.Id,
                 HostName = Host.Name,
-                HostEmail = Host.EmailAddress
+                HostEmail = Host.EmailAddress,
+                joinedYear = Host.CreatedAt
             };
 
             var listingImages = listings.Images?.Select(image => new ListingImageResponse
@@ -165,7 +166,7 @@ namespace MiniBNB.Services
                 Available = listings?.Available ?? false,
                 Location = listings?.LocationTags ?? null,
                 Equipment = listings?.EquipmentTags ?? null,
-
+                Id = listings.Id,
                 AverageRating = averageRating,
                 TotalReviews = totalReviews
             };
