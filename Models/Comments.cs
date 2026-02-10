@@ -3,10 +3,10 @@
     public class Comments
     {
         public Guid Id { get; set; }
-        public required Guid ListingId { get; set; }
-        public required Listings Listing { get; set; }
-        public required Guid UserId { get; set; }
-        public required Users User { get; set; }
+        public Guid ListingId { get; set; }
+        public Listings? Listing { get; set; } = null;
+        public Guid UserId { get; set; }
+        public Users? User { get; set; } = null;
         public  Guid? ParentCommentId { get; set; }
         public Comments? ParentComment { get; set; }
         public ICollection<Comments>? Replies { get; set; }
