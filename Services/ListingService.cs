@@ -44,14 +44,26 @@ namespace MiniBNB.Services
             
         
         }
-        public List<Listings> GetAllListings()
+        public List<GetListingsResponse> GetAllListings()
         {
 
-            List<Listings> listings = _db.Listings
-                .Include(l => l.Images)
-                //.Include(l => l.UserHostRoles)
-                //.ThenInclude(uhr => uhr.Host)
-                .ToList();
+            List<GetListingsResponse> listings = _db.Listings.Select(l => new GetListingsResponse
+            {
+                Id = l.Id,
+                Title = l.Title,
+                Description = l.Description,
+                Surface = l.Size,
+                PricePerNight = l.Price,
+                Photos = l.Images.ToList(),
+                City = l.City,
+                Address = l.Address,
+                PostalCode = l.PostalCode,
+                Country = l.Country,
+                MaxGuests = l.MaxPersons ?? 0,
+                Available = l.Available,
+                Location = l.LocationTags ?? null,
+                Equipment = l.EquipmentTags ?? null
+            }).ToList();
 
             if (listings == null)
                 throw new Exception("Listing not found");
