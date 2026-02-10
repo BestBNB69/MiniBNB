@@ -66,7 +66,7 @@ namespace MiniBNB.Services
             if (conversations == null)
                 throw new Exception("conversations not found");
 
-            if (hostUser.CoHostId != null)
+            if (hostUser?.CoHostId != null)
             {
                 PermissionEnum[] permissionsEnum = hostUser.Permissions;
                 if (permissionsEnum != null)
@@ -140,7 +140,7 @@ namespace MiniBNB.Services
                     UserId = Guid.Parse(CurrentUserId)
                 };
 
-                if (hostUser.CoHostId != null)
+                if (hostUser?.CoHostId != null)
                 {
                     PermissionEnum[] permissionsEnum = hostUser.Permissions;
                     if (permissionsEnum != null)
