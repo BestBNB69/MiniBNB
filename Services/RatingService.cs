@@ -71,7 +71,6 @@ namespace MiniBNB.Services
             return new GetLisitngCommentsResponse
             {
                 Id = comment.Id,
-                UserId = comment.UserId,
                 Content = comment.Content,
                 Score = rating.Score,
                 ParentCommentId = comment.ParentCommentId,
@@ -112,7 +111,6 @@ namespace MiniBNB.Services
             return new GetLisitngCommentsResponse
             {
                 Id = reply.Id,
-                UserId = reply.UserId,
                 Content = reply.Content,
                 Score = null, // replies do not have scores
                 ParentCommentId = reply.ParentCommentId,
@@ -151,7 +149,7 @@ namespace MiniBNB.Services
             var commentDict = comments.ToDictionary(c => c.Id, c => new GetLisitngCommentsResponse
             {
                 Id = c.Id,
-                UserId = c.UserId,
+                Name = c?.User?.Name ?? "",
                 Content = c.Content,
                 Score = c.ParentCommentId == null ? ratingsDict.GetValueOrDefault(c.UserId) : (int?)null,
                 ParentCommentId = c.ParentCommentId,
