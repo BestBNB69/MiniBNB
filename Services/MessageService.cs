@@ -89,7 +89,7 @@ namespace MiniBNB.Services
 
         public List<GetMessageResponse> GetMessagesByCId(Guid id)
         {
-
+            string CurrentUserId = GetUserIdFromToken();
             List<GetMessageResponse>? messages = _db.Messages
                 .Where(l => l.ConversationId == id)
                 .Select(l => new GetMessageResponse
@@ -97,13 +97,13 @@ namespace MiniBNB.Services
                     MessageId = l.Id,
                     CreatedAt = l.CreatedAt,
                     Content = l.Content,
-                    UserInfo = new UserInfo { 
+                    Owner = l.User.Id == Guid.Parse(CurrentUserId) ? true : false,
+                    UserInfo = new UserInfo {
                         UserId = l.User.Id,
                         UserName = l.User.Name,
                         UserEmail = l.User.EmailAddress,
                     },
-                })
-                .ToList();
+                }).ToList();
 
             if (messages == null)
                 throw new Exception("Messages not found");
@@ -117,8 +117,9 @@ namespace MiniBNB.Services
 
             try
             {
-                string? listingId = _db.Conversations.Where(l => l.Id == request.ConversationId).Select(l => l.ListingId).FirstOrDefault().ToString();
                 string CurrentUserId = GetUserIdFromToken();
+                string userName = _db.Users.Where(l => l.Id == Guid.Parse(CurrentUserId)).Select(l => l.Name).FirstOrDefault() ?? "";
+                string? listingId = _db.Conversations.Where(l => l.Id == request.ConversationId).Select(l => l.ListingId).FirstOrDefault().ToString();
                 UserHostRoles? hostUser;
                 if (!string.IsNullOrEmpty(listingId))
                 {
@@ -162,6 +163,7 @@ namespace MiniBNB.Services
                 return new CreateMessageResponse
                 {
                     MessageId = messages.Id,
+                    userName = userName,
                     Content = messages.Content,
                 };
             }

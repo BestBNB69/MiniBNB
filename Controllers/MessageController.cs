@@ -50,7 +50,7 @@ namespace MiniBNB.Controllers
             try
             {
                 CreateConvsResponse response = _messageService.CreateConversation(request);
-                return Ok(new { success = true, message = "Create conversation endpoint." });
+                return Ok(new { success = true, message = "Create conversation endpoint.", convsid = response.ConvsId });
             }
             catch
             {
@@ -66,7 +66,7 @@ namespace MiniBNB.Controllers
             try
             {
                 CreateMessageResponse response = _messageService.CreateMessage(request);
-                return Ok(new { success = true, message = "Creating Messages endpoint." });
+                return Ok(new { success = true, message = "Creating Messages endpoint.", id = response.MessageId, name = response.userName });
             }
             catch
             {
